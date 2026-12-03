@@ -11,6 +11,8 @@ const SECTION_META = [
   { id: 4, icon: '⚖️', color: '#BF360C', tab: 'Guide', screen: 'Laws' },
   { id: 5, icon: '🌐', color: '#0277BD', tab: 'Resources' },
   { id: 6, icon: '📄', color: '#2E7D32', tab: 'Samples' },
+  { id: 7, icon: '🧩', color: '#EF6C00', tab: 'Home', screen: 'ProjectWork' },
+  { id: 8, icon: '🚀', color: '#C2185B', tab: 'Home', screen: 'Startups' },
 ];
 
 function AppLogo() {
@@ -62,7 +64,7 @@ export default function HomeScreen({ navigation }) {
   const stats = [
     { value: '500+', label: t.home.stats.students },
     { value: '50+', label: t.home.stats.samples },
-    { value: '7', label: t.home.stats.sections },
+    { value: '9', label: t.home.stats.sections },
     { value: '100%', label: t.home.stats.free },
   ];
 

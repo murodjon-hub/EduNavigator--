@@ -14,6 +14,73 @@ import { useResponsive } from '../hooks/useResponsive';
 
 const LAWS = [
   {
+    id: 0,
+    category: '2026-yil: ilm-fan va ilmiy loyihalar',
+    icon: '🆕',
+    color: '#C62828',
+    items: [
+      {
+        title: '"Yangi avlod ilmiy kadrlarini tayyorlash va ularni attestatsiya qilish tizimini takomillashtirish to\'g\'risida"gi Prezident farmoni',
+        number: '26.05.2026, PF-98-son',
+        description: 'Ilmiy ishlar uchun eng muhim hujjat: doktorantlarni tayyorlashni xalqaro standartlarga moslashtirish, dissertatsiyalar sifati, ilmiy va amaliy ahamiyatini oshirish.',
+        points: [
+          '2026-yil 1-sentabrdan budjet hisobidan tayanch doktorantura va doktoranturada kadrlar tayyorlashning yangi tartibi',
+          'Davlat granti kvotalarining kamida 60 foizi ustuvor ilmiy yo\'nalishlarga',
+          'Ustuvor ixtisosliklarda bazaviy stipendiyaning 1,7 baravari miqdorida stipendiya; har oy uning 30 foizi tadqiqot jihozlari xaridiga',
+          'Birinchi yil kurslari: ixtisoslik fanlari, tadqiqot metodologiyasi, akademik yozuv, statistika va ma\'lumotlar tahlili',
+          'Ilmiy rahbar doktorant ixtisosligiga mos fan tarmog\'ida tadqiqot tajribasiga ega bo\'lishi shart',
+          'Milliy sertifikat egalari ixtisoslik imtihonidan ozod etilmaydi',
+          '2027-yil qabulidan: muddatida himoya qilgan har bir doktorant uchun ilmiy rahbarga bir martalik to\'lov (h-indeks 5 dan past — 40 BHMgacha, yuqori — 80 BHMgacha)',
+          '«Loyiha doirasida ilmiy daraja» dasturi va «Amaliy doktorantura (PhD)» — sanoat hamkorlari bilan',
+          'OAK Fanlar akademiyasi tizimiga o\'tkazildi',
+          '2026-yil 1-avgustgacha dissertatsiya himoyasining barcha jarayonlari yagona elektron tizimga o\'tkaziladi',
+          '2027-yil 1-yanvardan avtoreferat chop etish, gumanitar fanlarda DSc uchun monografiya talabi va kengash qarorini OAK tasdiqlashi bekor qilinadi',
+        ],
+      },
+      {
+        title: '"Mamlakatda yangi ishlanmalar asosida ishlab chiqarishni tashkil etish tizimini joriy qilish hamda ilm-fanni qo\'llab-quvvatlashning qo\'shimcha chora-tadbirlari to\'g\'risida"gi Prezident farmoni',
+        number: '04.04.2026, PF-54-son',
+        description: 'Ilmiy loyihalarni tijoratlashtirish: OTM va ilmiy tashkilotlarga yangi ishlanmalar asosida spin-off korxonalar tashkil etishga ruxsat.',
+        points: [
+          'Asosiy qoidalar 2026-yil 1-maydan amal qiladi',
+          'Spin-off korxonalar OTM va ilmiy muassasalar muassisligida xo\'jalik jamiyati shaklida tashkil etiladi',
+          'Ustav fondining kamida 25 foizi muassislarning budjetdan tashqari mablag\'lari hisobidan; venchur fondlar va investorlar ham jalb qilinishi mumkin',
+          'Davlat ulushi 5 yil davomida xususiylashtirilmaydi; ro\'yxatdan o\'tish uchun idoralar ruxsati talab qilinmaydi',
+        ],
+      },
+      {
+        title: '"Oliy ta\'lim, fan va innovatsiyalar tizimini takomillashtirish to\'g\'risida"gi Prezident farmoni',
+        number: '10.04.2026, PF-58-son',
+        description: 'Texnologiyalar transferi milliy ofisi hamda Yoshlarning innovatsion tashabbuslarini qo\'llab-quvvatlash ofisi tashkil etiladi.',
+      },
+      {
+        title: '"Startaplarni qo\'llab-quvvatlashning kompleks ekotizimini joriy etish chora-tadbirlari to\'g\'risida"gi Prezident qarori',
+        number: '11.02.2026, PQ-59-son',
+        description: 'Startap ekotizimi: OTMlarda «Oliygohlar – startaplar generatori» dasturi, «Eng innovatsion g\'oya» tanlovi, grantlar. Batafsil — «Startaplar» bo\'limida.',
+      },
+      {
+        title: 'Ilmiy tashkilotlarni laboratoriya asbob-uskunalari, sarflov materiallari va butlovchi qismlar bilan ta\'minlash tartibi to\'g\'risidagi nizom',
+        number: '17.02.2026, VMQ-65-son',
+        description: 'Ilmiy tashkilotlarni laboratoriya jihozlari va materiallar bilan ta\'minlash tartibi.',
+      },
+      {
+        title: '«Eng innovatsion g\'oya» respublika tanlovini o\'tkazish tartibi to\'g\'risida Vazirlar Mahkamasi qarori',
+        number: '04.09.2026, VMQ-463-son',
+        description: 'Davlat OTMlari talabalari uchun har yili sentabr–dekabrda o\'tkaziladigan tanlov; OTM bosqichida 50 mln so\'mgacha, respublika bosqichida 500 mln so\'mgacha grant.',
+      },
+      {
+        title: 'Ta\'lim va ilm-fan vazirligini tashkil etish to\'g\'risidagi Prezident farmoni va qarori',
+        number: '03.10.2026, PF-213-son; 19.10.2026, PQ-380-son',
+        description: 'Ta\'lim va ilm-fan vazirligi tashkil etildi va uning faoliyati tartibga solindi.',
+      },
+      {
+        title: 'O\'zbekiston Respublikasining "Innovatsion faoliyat to\'g\'risida"gi qonuni',
+        number: '24.07.2020, O\'RQ-630-son',
+        description: 'Ilmiy loyihalar uchun amaldagi qonun: innovatsion faoliyat subyektlari, texnoparklar va moliyalashtirish mexanizmlari. Asosiy qonun bilan birga — «Fan va ilmiy faoliyat to\'g\'risida»gi O\'RQ-576 (2019) — qo\'llanadi.',
+      },
+    ],
+  },
+  {
     id: 1,
     category: 'Qonunlar',
     icon: '🏛️',
@@ -302,6 +369,12 @@ function LawItem({ item }) {
       {expanded && (
         <View style={styles.lawDetails}>
           <Text style={styles.lawDescription}>{item.description}</Text>
+          {item.points && item.points.map((point, i) => (
+            <View key={i} style={styles.reqItem}>
+              <View style={styles.reqDot} />
+              <Text style={styles.reqText}>{point}</Text>
+            </View>
+          ))}
         </View>
       )}
     </TouchableOpacity>

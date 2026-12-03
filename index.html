@@ -204,14 +204,14 @@
       border-radius: 26px;
       box-shadow: 0 14px 44px rgba(21, 101, 192, 0.13);
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(9, 1fr);
       overflow: hidden;
     }
 
     .feat {
       display: flex; flex-direction: column; align-items: center;
       text-align: center;
-      padding: 30px 14px;
+      padding: 28px 8px;
       text-decoration: none;
       border-right: 1px solid #F1F6FC;
       transition: background 0.18s, transform 0.18s;
@@ -241,8 +241,8 @@
 
     /* ───────────────────────── RESPONSIVE ───────────────────────── */
     @media (max-width: 1100px) {
-      .features-card { grid-template-columns: repeat(4, 1fr); }
-      .feat:nth-child(4n) { border-right: none; }
+      .features-card { grid-template-columns: repeat(3, 1fr); }
+      .feat:nth-child(3n) { border-right: none; }
       .feat { border-bottom: 1px solid #F1F6FC; }
     }
 
@@ -264,7 +264,7 @@
       .logo-badge { width: 38px; height: 38px; border-radius: 12px; font-size: 14px; }
       .logo-text { font-size: 19px; }
       .features-card { grid-template-columns: repeat(2, 1fr); }
-      .feat:nth-child(4n) { border-right: 1px solid #F1F6FC; }
+      .feat:nth-child(3n) { border-right: 1px solid #F1F6FC; }
       .feat:nth-child(2n) { border-right: none; }
       .btn { padding: 14px 24px; font-size: 14.5px; }
       .features-wrap { margin-top: -56px; }
@@ -316,8 +316,9 @@
     </div>
 
     <div class="hero-visual">
-      <img src="/hero-student.webp" width="842" height="593"
-           alt="Ilmiy ish ustida ishlayotgan talaba" />
+      <img src="/hero-student.svg"
+           width="842" height="593"
+           alt="Bitiruv malakaviy ishi va kurs ishi ustida ishlayotgan bakalavr talabasi" />
     </div>
   </div>
 </section>
@@ -430,6 +431,34 @@
       <div class="feat-desc" id="feat-7-desc">Sun'iy intelekt ko'magi</div>
     </a>
 
+    <!-- Loyiha ishi -->
+    <a href="/app/?screen=ProjectWork" class="feat">
+      <div class="feat-icon" style="background:#FFF3E0;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#EF6C00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="4" width="14" height="17" rx="2"/>
+          <path d="M9 4V3h6v1"/>
+          <polyline points="8.5 11 10.5 13 15.5 8.5"/>
+          <line x1="8.5" y1="17" x2="15.5" y2="17"/>
+        </svg>
+      </div>
+      <div class="feat-title" id="feat-8-title">Loyiha ishi</div>
+      <div class="feat-desc" id="feat-8-desc">To'liq qo'llanma</div>
+    </a>
+
+    <!-- Startaplar -->
+    <a href="/app/?screen=Startups" class="feat">
+      <div class="feat-icon" style="background:#FCE4EC;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C2185B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2c3 2.5 4.5 6 4 10l-2.5 3h-3L8 12c-.5-4 1-7.5 4-10z"/>
+          <circle cx="12" cy="9" r="1.6"/>
+          <path d="M8 12l-3 3 3.5.5M16 12l3 3-3.5.5"/>
+          <path d="M10.5 18.5L12 22l1.5-3.5"/>
+        </svg>
+      </div>
+      <div class="feat-title" id="feat-9-title">Startaplar</div>
+      <div class="feat-desc" id="feat-9-desc">G'oyadan MVPgacha</div>
+    </a>
+
   </div>
 </div>
 
@@ -459,6 +488,8 @@
         ["Saytlar va maslahatlar", "Foydali manbalar"],
         ["Namunalar", "Namunaviy shakllar"],
         ["AI yordamchi", "Sun'iy intelekt ko'magi"],
+        ["Loyiha ishi", "To'liq qo'llanma"],
+        ["Startaplar", "G'oyadan MVPgacha"],
       ],
     },
     ru: {
@@ -479,6 +510,8 @@
         ["Сайты и советы", "Полезные ресурсы"],
         ["Образцы", "Примеры оформления"],
         ["ИИ помощник", "Помощь искусственного интеллекта"],
+        ["Проектная работа", "Полное руководство"],
+        ["Стартапы", "От идеи до MVP"],
       ],
     },
     en: {
@@ -499,6 +532,8 @@
         ["Sites & Tips", "Useful resources"],
         ["Samples", "Sample templates"],
         ["AI Assistant", "Artificial intelligence help"],
+        ["Project Work", "Full guide"],
+        ["Startups", "From idea to MVP"],
       ],
     },
   };

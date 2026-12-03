@@ -18,6 +18,9 @@ import ResultsScreen from './src/screens/ResultsScreen';
 import LawsScreen from './src/screens/LawsScreen';
 import ResourcesScreen from './src/screens/ResourcesScreen';
 import SamplesScreen from './src/screens/SamplesScreen';
+import ArticleScreen from './src/screens/ArticleScreen';
+import projectWork from './src/data/projectWork';
+import startups from './src/data/startups';
 
 const TAB_KEYS = [
   { key: 'Home', icon: '🏠' },
@@ -28,7 +31,7 @@ const TAB_KEYS = [
 ];
 
 // Screens reachable from Home rather than from the tab bar.
-const SUB_SCREEN_KEYS = ['Results', 'Laws'];
+const SUB_SCREEN_KEYS = ['Results', 'Laws', 'ProjectWork', 'Startups'];
 
 // The landing page links straight at a section, e.g. /app/?screen=Guide.
 // Anything unrecognised just opens Home.
@@ -73,6 +76,8 @@ function AppContent() {
   const renderScreen = () => {
     if (subScreen === 'Results') return <ResultsScreen navigation={navigation} />;
     if (subScreen === 'Laws') return <LawsScreen navigation={navigation} />;
+    if (subScreen === 'ProjectWork') return <ArticleScreen navigation={navigation} article={projectWork} />;
+    if (subScreen === 'Startups') return <ArticleScreen navigation={navigation} article={startups} />;
     switch (activeTab) {
       case 'Home':      return <HomeScreen navigation={navigation} />;
       case 'Guide':     return <GuideScreen navigation={navigation} />;

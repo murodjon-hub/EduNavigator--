@@ -25,6 +25,8 @@ export const TRANSLATIONS = {
         { title: 'Qonunlar', subtitle: "Me'yoriy hujjatlar", description: "Ilmiy ish yozishga oid qonun va qoidalar" },
         { title: 'Saytlar va Tavsiyalar', subtitle: 'Foydali resurslar + AI', description: "Elektron kutubxonalar, ilmiy bazalar va AI yordamchi" },
         { title: 'Namuna Ishlar', subtitle: 'BMI, Kurs, Dissertatsiya', description: "Namunaviy ilmiy ishlarni ko'rish va o'rganish" },
+        { title: 'Loyiha ishi', subtitle: "To'liq qo'llanma", description: "Bosqichlar, hisobot tuzilmasi, baholash va namuna mavzular" },
+        { title: 'Startaplar', subtitle: "G'oyadan MVPgacha", description: "Startap bosqichlari, Lean Canvas, 2026-yil tanlov va grantlari" },
       ],
     },
 
@@ -183,6 +185,8 @@ export const TRANSLATIONS = {
         { title: 'Законы', subtitle: 'Нормативные документы', description: 'Законы и правила написания научных работ' },
         { title: 'Сайты и советы', subtitle: 'Ресурсы + ИИ', description: 'Электронные библиотеки, научные базы и ИИ помощник' },
         { title: 'Образцы работ', subtitle: 'ВКР, Курсовая, Диссертация', description: 'Просмотр и изучение образцов научных работ' },
+        { title: 'Проектная работа', subtitle: 'Полное руководство (на узбекском)', description: 'Этапы, структура отчёта, оценивание и примеры тем' },
+        { title: 'Стартапы', subtitle: 'От идеи до MVP (на узбекском)', description: 'Этапы стартапа, Lean Canvas, конкурсы и гранты 2026 года' },
       ],
     },
 
@@ -341,6 +345,8 @@ export const TRANSLATIONS = {
         { title: 'Laws', subtitle: 'Regulatory documents', description: 'Laws and rules for writing academic papers' },
         { title: 'Sites & Tips', subtitle: 'Resources + AI', description: 'Electronic libraries, databases and AI assistant' },
         { title: 'Sample Works', subtitle: 'Thesis, Coursework, Dissertation', description: 'View and study sample academic works' },
+        { title: 'Project Work', subtitle: 'Full guide (in Uzbek)', description: 'Stages, report structure, grading and sample topics' },
+        { title: 'Startups', subtitle: 'From idea to MVP (in Uzbek)', description: 'Startup stages, Lean Canvas, 2026 competitions and grants' },
       ],
     },
 
