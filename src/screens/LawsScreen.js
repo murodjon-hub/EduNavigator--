@@ -51,7 +51,14 @@ const LAWS = [
       {
         title: '"Oliy ta\'lim, fan va innovatsiyalar tizimini takomillashtirish to\'g\'risida"gi Prezident farmoni',
         number: '10.04.2026, PF-58-son',
-        description: 'Texnologiyalar transferi milliy ofisi hamda Yoshlarning innovatsion tashabbuslarini qo\'llab-quvvatlash ofisi tashkil etiladi.',
+        description: 'Ilmiy loyihalarni tanlash va moliyalashtirish bo\'yicha 2026-yilning asosiy hujjati.',
+        points: [
+          'Ilmiy loyihalar 2027-yildan boshlab yangi tartibda tanlanadi va moliyalashtiriladi',
+          'Ilmiy loyihalar texnologik tayyorlik darajasi bo\'yicha baholanadi',
+          'Davlat ilmiy dasturlari mablag\'lari hisobidan ilmiy-tadqiqot loyihalarini tanlovsiz moliyalashtirish taqiqlanadi',
+          'Bu mablag\'larni ilmiy va innovatsion faoliyatga aloqador bo\'lmagan maqsadlarga yo\'naltirish taqiqlanadi',
+          'Texnologiyalar transferi milliy ofisi hamda Yoshlarning innovatsion tashabbuslarini qo\'llab-quvvatlash ofisi tashkil etiladi',
+        ],
       },
       {
         title: '"Startaplarni qo\'llab-quvvatlashning kompleks ekotizimini joriy etish chora-tadbirlari to\'g\'risida"gi Prezident qarori',
@@ -446,6 +453,11 @@ export default function LawsScreen({ navigation }) {
           <Text style={styles.linksTitle}>🔗 Foydali havolalar</Text>
           {[
             { label: 'Lex.uz — O\'zbekiston qonunlari bazasi', url: 'https://lex.uz' },
+            { label: 'PF-98 (26.05.2026) — lex.uz', url: 'https://lex.uz/uz/docs/-8236683' },
+            { label: 'PF-58 (10.04.2026) — lex.uz', url: 'https://lex.uz/uz/docs/-8129755' },
+            { label: 'PF-54 (04.04.2026) — lex.uz', url: 'https://lex.uz/uz/docs/-8120285' },
+            { label: 'O\'RQ-576 «Ilm-fan va ilmiy faoliyat to\'g\'risida» — lex.uz', url: 'https://lex.uz/docs/4571492' },
+            { label: 'loyiha.ilmiy.uz — ilmiy loyihalar platformasi', url: 'https://loyiha.ilmiy.uz' },
             { label: 'ZiyoNet — Ta\'lim portali', url: 'https://ziyonet.uz' },
             { label: 'VAK — Oliy Attestatsiya Komissiyasi', url: 'https://vak.uz' },
           ].map((link, index) => (
