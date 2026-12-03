@@ -435,6 +435,7 @@
 
 <footer class="footer">
   <div id="footer-text">EduNavigator — ilmiy ish yozish bo'yicha yordamchi platforma</div>
+  <div id="footer-created">Yaratilgan sana: 2026-yil 15-iyun</div>
   <div>© 2026 O'rinboyeva Umida · <a href="/app/">edunavigator.site</a></div>
 </footer>
 
@@ -449,6 +450,7 @@
       cta2: "Bo'limlarni ko'rish",
       nav: ["Bosh sahifa", "Bo'limlar", "Namunalar", "AI yordamchi"],
       footer: "EduNavigator — ilmiy ish yozish bo'yicha yordamchi platforma",
+      created: "Yaratilgan sana: 2026-yil 15-iyun",
       feats: [
         ["Yo'riqnoma", "Ilmiy ish yozish bosqichlari"],
         ["So'rovnoma", "Muammolarni aniqlash"],
@@ -468,6 +470,7 @@
       cta2: "Посмотреть разделы",
       nav: ["Главная", "Разделы", "Образцы", "ИИ помощник"],
       footer: "EduNavigator — платформа помощи в написании научных работ",
+      created: "Дата создания: 15 июня 2026 г.",
       feats: [
         ["Руководство", "Этапы написания работы"],
         ["Опрос", "Выявление проблем"],
@@ -487,6 +490,7 @@
       cta2: "Browse the sections",
       nav: ["Home", "Sections", "Samples", "AI Assistant"],
       footer: "EduNavigator — a helper platform for academic writing",
+      created: "Created: June 15, 2026",
       feats: [
         ["Guide", "Academic writing steps"],
         ["Survey", "Problem identification"],
@@ -517,6 +521,7 @@
     document.getElementById('hero-cta-label').textContent = l.cta;
     document.getElementById('hero-cta2-label').textContent = l.cta2;
     document.getElementById('footer-text').textContent = l.footer;
+    document.getElementById('footer-created').textContent = l.created;
 
     l.nav.forEach((label, i) => {
       const el = document.getElementById('nav-' + (i + 1));
