@@ -195,11 +195,11 @@
       max-width: 660px;
       height: auto;
       display: block;
-      /* The illustration is a full rectangular scene, so it sits on the
-         hero as a framed card rather than a cutout. */
-      border-radius: 28px;
-      border: 5px solid #fff;
-      box-shadow: 0 22px 54px rgba(15, 76, 148, 0.26);
+      /* A transparent cutout, so it sits straight on the hero with no frame.
+         The desk is cropped flat along the bottom edge; fading the last
+         strip keeps that from reading as a hard line. */
+      -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 90%, transparent 100%);
     }
 
     /* ───────────────────── FEATURE CARDS ───────────────────── */
@@ -321,9 +321,9 @@
     </div>
 
     <div class="hero-visual">
-      <img src="/hero-bakalavr.webp"
-           width="1200" height="896"
-           alt="Bitiruv malakaviy ishi va kurs ishi ustida ishlayotgan ikki bakalavr talabasi" />
+      <img src="/hero-talabalar.webp"
+           width="1672" height="941"
+           alt="Noutbukda birga ishlayotgan ikki bakalavr talabasi" />
     </div>
   </div>
 </section>
