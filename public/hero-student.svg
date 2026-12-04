@@ -33,7 +33,7 @@
   </g>
 
   <!-- floating card: BMI checklist -->
-  <g filter="url(#sh)" transform="translate(66,262) rotate(-4)">
+  <g filter="url(#sh)" transform="translate(40,262) rotate(-4)">
     <rect width="190" height="120" rx="16" fill="#FFFFFF"/>
     <text x="18" y="34" font-family="Inter, Open Sans, sans-serif" font-size="20" font-weight="800" fill="#1565C0">BMI</text>
     <g font-family="Inter, Open Sans, sans-serif" font-size="13" fill="#455A64">
@@ -47,7 +47,7 @@
   </g>
 
   <!-- floating card: Kurs ishi progress -->
-  <g filter="url(#sh)" transform="translate(600,150) rotate(4)">
+  <g filter="url(#sh)" transform="translate(628,150) rotate(4)">
     <rect width="180" height="92" rx="16" fill="#FFFFFF"/>
     <text x="18" y="32" font-family="Inter, Open Sans, sans-serif" font-size="17" font-weight="800" fill="#6A1B9A">Kurs ishi</text>
     <rect x="18" y="48" width="144" height="12" rx="6" fill="#EDE7F6"/>
@@ -56,7 +56,7 @@
   </g>
 
   <!-- badge -->
-  <g filter="url(#sh)" transform="translate(330,36)">
+  <g filter="url(#sh)" transform="translate(337,36)">
     <rect width="182" height="44" rx="22" fill="#1565C0"/>
     <!-- mini cap -->
     <path d="M22 22 l16 -8 l16 8 l-16 8 z" fill="#FFFFFF"/>
@@ -64,8 +64,8 @@
     <text x="64" y="29" font-family="Inter, Open Sans, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF" letter-spacing="1.5">BAKALAVR</text>
   </g>
 
-  <!-- student -->
-  <g>
+  <!-- student 1 (left) -->
+  <g transform="translate(-88,0)">
     <!-- chair back -->
     <rect x="346" y="250" width="150" height="190" rx="30" fill="#455A64"/>
     <!-- torso -->
@@ -95,23 +95,66 @@
     <path d="M490 360 C502 410 482 438 442 440 L438 420 C462 414 470 396 462 368 Z" fill="#1976D2"/>
   </g>
 
+  <!-- student 2 (right) -->
+  <g transform="translate(102,0)">
+    <!-- chair back -->
+    <rect x="346" y="250" width="150" height="190" rx="30" fill="#455A64"/>
+    <!-- long hair behind shoulders -->
+    <path d="M364 214 C352 280 350 330 358 372 L484 372 C492 330 490 280 478 214 Z" fill="#5D4037"/>
+    <!-- torso -->
+    <path d="M336 440 C336 330 360 300 421 300 C482 300 506 330 506 440 Z" fill="#00897B"/>
+    <!-- round collar -->
+    <path d="M398 300 C402 322 440 322 444 300 Z" fill="#FFFFFF"/>
+    <!-- neck -->
+    <rect x="408" y="268" width="26" height="36" rx="10" fill="#DDA57E"/>
+    <!-- hair back -->
+    <ellipse cx="421" cy="222" rx="58" ry="60" fill="#5D4037"/>
+    <!-- face -->
+    <ellipse cx="421" cy="232" rx="46" ry="52" fill="#EDBB94"/>
+    <!-- side-swept fringe -->
+    <path d="M373 228 C366 168 462 152 472 226 C464 200 446 184 424 182 C408 196 392 212 373 228 Z" fill="#5D4037"/>
+    <!-- brows -->
+    <path d="M394 221 q9 -5 18 0 M430 221 q9 -5 18 0" stroke="#4E342E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- eyes -->
+    <circle cx="403" cy="236" r="4.5" fill="#263238"/>
+    <circle cx="439" cy="236" r="4.5" fill="#263238"/>
+    <!-- cheeks -->
+    <circle cx="392" cy="252" r="7" fill="#EF9A9A" opacity="0.55"/>
+    <circle cx="450" cy="252" r="7" fill="#EF9A9A" opacity="0.55"/>
+    <!-- smile -->
+    <path d="M408 260 q13 12 26 0" stroke="#A1574A" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- arms -->
+    <path d="M352 360 C340 410 360 438 400 440 L404 420 C380 414 372 396 380 368 Z" fill="#00796B"/>
+    <path d="M490 360 C502 410 482 438 442 440 L438 420 C462 414 470 396 462 368 Z" fill="#00796B"/>
+  </g>
+
   <!-- desk -->
   <rect x="40" y="432" width="762" height="26" rx="8" fill="url(#desk)"/>
   <rect x="80" y="458" width="18" height="110" fill="#5D4037"/>
   <rect x="744" y="458" width="18" height="110" fill="#5D4037"/>
 
-  <!-- hands -->
-  <ellipse cx="398" cy="430" rx="16" ry="9" fill="#F3C6A0"/>
-  <ellipse cx="444" cy="430" rx="16" ry="9" fill="#F3C6A0"/>
+  <!-- student 1: hands + laptop (back side facing viewer) -->
+  <g transform="translate(-88,0)">
+    <ellipse cx="398" cy="430" rx="16" ry="9" fill="#F3C6A0"/>
+    <ellipse cx="444" cy="430" rx="16" ry="9" fill="#F3C6A0"/>
+    <path d="M352 340 L490 340 L500 432 L342 432 Z" fill="#CFD8DC"/>
+    <path d="M352 340 L490 340 L500 432 L342 432 Z" fill="none" stroke="#B0BEC5" stroke-width="3"/>
+    <circle cx="421" cy="384" r="12" fill="#FFFFFF" opacity="0.8"/>
+    <rect x="330" y="428" width="182" height="8" rx="4" fill="#90A4AE"/>
+  </g>
 
-  <!-- laptop (back side facing viewer) -->
-  <path d="M352 340 L490 340 L500 432 L342 432 Z" fill="#CFD8DC"/>
-  <path d="M352 340 L490 340 L500 432 L342 432 Z" fill="none" stroke="#B0BEC5" stroke-width="3"/>
-  <circle cx="421" cy="384" r="12" fill="#FFFFFF" opacity="0.8"/>
-  <rect x="330" y="428" width="182" height="8" rx="4" fill="#90A4AE"/>
+  <!-- student 2: hands + laptop -->
+  <g transform="translate(102,0)">
+    <ellipse cx="398" cy="430" rx="16" ry="9" fill="#EDBB94"/>
+    <ellipse cx="444" cy="430" rx="16" ry="9" fill="#EDBB94"/>
+    <path d="M352 340 L490 340 L500 432 L342 432 Z" fill="#ECEFF1"/>
+    <path d="M352 340 L490 340 L500 432 L342 432 Z" fill="none" stroke="#B0BEC5" stroke-width="3"/>
+    <circle cx="421" cy="384" r="12" fill="#B2DFDB"/>
+    <rect x="330" y="428" width="182" height="8" rx="4" fill="#90A4AE"/>
+  </g>
 
   <!-- stack of books with mortarboard -->
-  <g transform="translate(560,0)">
+  <g transform="translate(644,0)">
     <rect x="0" y="404" width="140" height="28" rx="5" fill="#1565C0"/>
     <rect x="6" y="410" width="128" height="4" fill="#FFFFFF" opacity="0.5"/>
     <rect x="12" y="378" width="120" height="26" rx="5" fill="#FFB300"/>
@@ -126,14 +169,14 @@
   </g>
 
   <!-- diploma scroll -->
-  <g transform="translate(150,406) rotate(-6)">
+  <g transform="translate(58,408) rotate(-6)">
     <rect x="0" y="0" width="92" height="22" rx="11" fill="#FFF8E1" stroke="#E0C38C" stroke-width="2"/>
     <ellipse cx="6" cy="11" rx="6" ry="11" fill="#F5E1B5"/>
     <rect x="40" y="-1" width="12" height="24" fill="#C62828"/>
   </g>
 
   <!-- coffee mug -->
-  <g transform="translate(276,388)">
+  <g transform="translate(180,388)">
     <rect x="0" y="0" width="36" height="44" rx="6" fill="#FFFFFF"/>
     <path d="M36 10 c14 0 14 22 0 22" stroke="#FFFFFF" stroke-width="6" fill="none"/>
     <rect x="0" y="14" width="36" height="8" fill="#42A5F5"/>
