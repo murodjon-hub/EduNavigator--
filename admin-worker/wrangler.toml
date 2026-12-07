@@ -1,0 +1,14 @@
+name = "edunavigator-admin"
+main = "admin-api.js"
+compatibility_date = "2024-11-01"
+
+# Ma'lumotlar ombori (Workers KV). id ni quyidagi buyruq beradi:
+#   npx wrangler kv namespace create CONTENT
+# Chiqqan id ni pastdagi qatorga qo'ying.
+[[kv_namespaces]]
+binding = "CONTENT"
+id = "3cc035390c074c4bad67a59c2fd6cb00"
+
+# Login va parol bu faylda EMAS — ular maxfiy (secret):
+#   npx wrangler secret put ADMIN_USERNAME
+#   npx wrangler secret put ADMIN_PASSWORD

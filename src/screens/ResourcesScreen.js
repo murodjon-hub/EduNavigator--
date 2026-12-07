@@ -18,6 +18,7 @@ import { colors, spacing, borderRadius, typography } from '../theme/colors';
 import { useLanguage } from '../context/LanguageContext';
 import { useResponsive } from '../hooks/useResponsive';
 import { AI_PROXY_URL } from '../config';
+import { AdminResources } from '../components/AdminContent';
 import { findAnswer, getSuggestions } from '../data/assistantKnowledge';
 
 const RESOURCES = [
@@ -304,6 +305,8 @@ export default function ResourcesScreen() {
               </View>
             </View>
           ))}
+          {/* Added from the admin panel */}
+          <AdminResources />
         </ScrollView>
       ) : (
         <KeyboardAvoidingView

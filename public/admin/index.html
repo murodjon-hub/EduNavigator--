@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>EduNavigator — Admin panel</title>
+<style>
+  :root {
+    --primary: #1565C0; --primary-dark: #0D47A1; --bg: #F0F4FF; --surface: #fff;
+    --border: #E3EAF8; --text: #0D1B2A; --muted: #607D8B; --danger: #C62828; --ok: #2E7D32;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); font-size: 15px; }
+  .hidden { display: none !important; }
+  .logo { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+          border-radius: 10px; background: var(--primary); font-weight: 900; letter-spacing: -1px; }
+  .logo b:first-child { color: #FFD700; } .logo b:last-child { color: #fff; }
+
+  /* Login */
+  #login { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  .login-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border);
+                border-radius: 16px; padding: 28px; box-shadow: 0 8px 30px rgba(21,101,192,.08); }
+  .login-card h1 { font-size: 20px; margin: 14px 0 4px; }
+  .login-card p { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
+  input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #CFD8E6; border-radius: 10px;
+                            font: inherit; background: #fff; color: var(--text); }
+  textarea { min-height: 90px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--primary); outline-offset: -1px; border-color: transparent; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; }
+  .btn { background: var(--primary); color: #fff; width: 100%; margin-top: 18px; }
+  .btn:hover { background: var(--primary-dark); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 8px 12px; }
+  .btn-del { background: #FFEBEE; color: var(--danger); padding: 7px 12px; font-size: 13px; flex-shrink: 0; }
+  .btn-del:hover { background: #FFCDD2; }
+
+  .msg { margin-top: 12px; font-size: 14px; padding: 10px 12px; border-radius: 10px; }
+  .msg.err { background: #FFEBEE; color: var(--danger); }
+  .msg.ok { background: #E8F5E9; color: var(--ok); }
+
+  /* Panel */
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 20px;
+           display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 2; }
+  header h1 { font-size: 17px; margin: 0; flex: 1; }
+  header a { color: var(--primary); font-size: 14px; text-decoration: none; font-weight: 600; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tab { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tab .count { opacity: .75; font-weight: 600; margin-left: 4px; }
+  .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .panel h2 { font-size: 16px; margin: 0 0 4px; }
+  .panel > p { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+  .item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--border); }
+  .item:first-of-type { border-top: 0; }
+  .item-body { flex: 1; min-width: 0; }
+  .item-title { font-weight: 700; margin-bottom: 3px; overflow-wrap: anywhere; }
+  .item-meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .item-text { font-size: 14px; color: #455A64; white-space: pre-line; overflow-wrap: anywhere; }
+  .item a { color: var(--primary); font-size: 13px; overflow-wrap: anywhere; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 700; background: #E3F2FD; color: var(--primary);
+          border-radius: 6px; padding: 2px 8px; margin-right: 6px; }
+  .empty { color: var(--muted); text-align: center; padding: 30px 0; }
+  .grid.full { grid-template-columns: 1fr; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 10px;
+       border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  td.when { white-space: nowrap; color: var(--muted); font-size: 13px; }
+  .ev { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+  .ev.login_ok { background: #E8F5E9; color: var(--ok); }
+  .ev.login_fail, .ev.locked { background: #FFEBEE; color: var(--danger); }
+  .ev.add { background: #E3F2FD; color: var(--primary); }
+  .ev.delete { background: #FFF3E0; color: #E65100; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 16px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--muted); }
+  .stat b { display: block; font-size: 18px; color: var(--text); }
+  .table-wrap { overflow-x: auto; }
+  .ev.register { background: #F3E5F5; color: #6A1B9A; }
+  .ev.visit { background: #E0F7FA; color: #00838F; }
+  .ev.user_block, .ev.user_delete { background: #FFEBEE; color: var(--danger); }
+  .ev.user_unblock { background: #E8F5E9; color: var(--ok); }
+  .sub { font-size: 15px; margin: 22px 0 8px; }
+  .search { max-width: 320px; margin-bottom: 10px; }
+  .row-actions { display: flex; gap: 6px; }
+  .btn-sm { font-size: 12px; padding: 6px 10px; border-radius: 8px; background: #ECEFF1; color: #37474F; }
+  .btn-sm:hover { background: #CFD8DC; }
+  .status-blocked { color: var(--danger); font-weight: 700; font-size: 12px; }
+  .status-active { color: var(--ok); font-weight: 700; font-size: 12px; }
+  .setup { background: #FFF8E1; border: 1px solid #FFE082; color: #6D4C00; border-radius: 12px;
+           padding: 14px 16px; font-size: 14px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ─── LOGIN ─────────────────────────────────────────── -->
+<section id="login">
+  <form class="login-card" id="login-form" autocomplete="on">
+    <span class="logo"><b>E</b><b>N</b></span>
+    <h1>Admin panel</h1>
+    <p>EduNavigator boshqaruv paneliga kirish</p>
+    <div id="setup-warning" class="setup hidden">
+      Admin server hali ulanmagan: <code>public/admin/index.html</code> faylida <code>PRODUCTION_API_URL</code> ni to'ldiring.
+    </div>
+    <label for="username">Login</label>
+    <input id="username" name="username" autocomplete="username" required>
+    <label for="password">Parol</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit" id="login-btn">Kirish</button>
+    <div id="login-msg" class="msg err hidden"></div>
+  </form>
+</section>
+
+<!-- ─── PANEL ─────────────────────────────────────────── -->
+<section id="app" class="hidden">
+  <header>
+    <span class="logo"><b>E</b><b>N</b></span>
+    <h1>Admin panel</h1>
+    <a href="/app/" target="_blank" rel="noopener">Saytni ochish ↗</a>
+    <button class="btn-ghost" id="logout">Chiqish</button>
+  </header>
+  <main>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="grid" id="grid">
+      <form class="panel" id="add-form" novalidate>
+        <h2 id="form-title"></h2>
+        <p id="form-hint"></p>
+        <div id="fields"></div>
+        <button class="btn" type="submit" id="add-btn">Qo'shish</button>
+        <div id="form-msg" class="msg hidden"></div>
+      </form>
+      <div class="panel">
+        <h2 id="list-title"></h2>
+        <div id="list"></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script>
+// Admin Worker manzili (admin-worker/README.md ga qarang).
+// PRODUCTION_API_URL ga workers.dev manzilini yozing — src/config.js dagi
+// PRODUCTION_ADMIN_API_URL bilan bir xil bo'lsin.
+// Kompyuterda (localhost) avtomatik `npx wrangler dev` ga ulanadi.
+const PRODUCTION_API_URL = 'https://edunavigator-admin.edunavigator-uz.workers.dev';
+const API_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : PRODUCTION_API_URL;
+
+const SECTIONS = {
+  laws: {
+    label: '⚖️ Hujjatlar',
+    hint: "Qonunlar va me'yorlar sahifasida chiqadi.",
+    fields: [
+      { name: 'category', label: 'Kategoriya *', placeholder: "Masalan: 2026-yil: ilm-fan va ilmiy loyihalar", required: true,
+        datalist: ['2026-yil: ilm-fan va ilmiy loyihalar', 'Qonunlar', 'Prezident Qarorlari', 'Vazirlar Mahkamasi Qarorlari', 'Prezident Farmonlari'] },
+      { name: 'title', label: 'Hujjat nomi *', required: true, type: 'textarea' },
+      { name: 'number', label: 'Sana va raqami', placeholder: '26.05.2026, PF-98-son' },
+      { name: 'description', label: 'Qisqacha mazmuni', type: 'textarea' },
+      { name: 'points', label: 'Asosiy bandlar', type: 'textarea', hint: 'Har bir bandni yangi qatordan yozing.' },
+      { name: 'url', label: 'Havola (lex.uz)', type: 'url', placeholder: 'https://lex.uz/...' },
+    ],
+    render: (x) => ({ title: x.title, meta: [x.category, x.number], text: x.description, url: x.url, extra: x.points }),
+  },
+  resources: {
+    label: '🌐 Resurslar',
+    hint: "Resurslar sahifasida, saytlar ro'yxatining oxirida chiqadi.",
+    fields: [
+      { name: 'category', label: 'Kategoriya *', required: true, placeholder: "Masalan: O'zbek resurslari",
+        datalist: ['Foydalanish uchun saytlar', "O'zbek resurslari", 'Ochiq kirish', 'Yordamchi vositalar'] },
+      { name: 'name', label: 'Sayt nomi *', required: true, placeholder: 'Google Scholar' },
+      { name: 'url', label: 'Sayt manzili *', type: 'url', required: true, placeholder: 'https://...' },
+      { name: 'desc', label: 'Tavsif', type: 'textarea' },
+      { name: 'tag', label: 'Belgi', placeholder: 'Bepul / Pulli', datalist: ['Bepul', 'Pulli', 'Qisman bepul'] },
+    ],
+    render: (x) => ({ title: x.name, meta: [x.category, x.tag], text: x.desc, url: x.url }),
+  },
+  samples: {
+    label: '📄 Namunalar',
+    hint: "Namunalar sahifasida chiqadi. Fayl yuklang yoki havola bering (masalan, Google Drive).",
+    fields: [
+      { name: 'type', label: 'Turi *', type: 'select', required: true,
+        options: ['BMI', 'Kurs ishi', 'Dissertatsiya', 'Ilmiy maqola', 'Loyiha ishi', 'Boshqa'] },
+      { name: 'title', label: 'Nomi *', required: true },
+      { name: 'description', label: 'Tavsif', type: 'textarea' },
+      { name: 'file', label: 'Fayl (.docx, .pdf — 10 MB gacha)', type: 'file', accept: '.doc,.docx,.pdf,.ppt,.pptx' },
+      { name: 'url', label: 'yoki havola', type: 'url', placeholder: 'https://drive.google.com/...' },
+    ],
+    render: (x) => ({ title: x.title, meta: [x.type, x.fileName && ('📎 ' + x.fileName)], text: x.description,
+                      url: x.fileId ? API_URL + '/files/' + x.fileId : x.url }),
+  },
+  news: {
+    label: "📢 Yangiliklar",
+    hint: "Bosh sahifada chiqadi (oxirgi 5 tasi).",
+    fields: [
+      { name: 'title', label: 'Sarlavha *', required: true },
+      { name: 'body', label: 'Matn', type: 'textarea' },
+      { name: 'date', label: 'Sana', type: 'date' },
+      { name: 'url', label: 'Batafsil havola', type: 'url', placeholder: 'https://...' },
+    ],
+    render: (x) => ({ title: x.title, meta: [x.date], text: x.body, url: x.url }),
+  },
+};
+
+const ERRORS = {
+  wrong_credentials: "Login yoki parol noto'g'ri.",
+  locked: "Ko'p marta xato kiritildi. 15 daqiqadan keyin qayta urinib ko'ring.",
+  not_configured: "Serverda login va parol hali sozlanmagan.",
+  unauthorized: "Sessiya tugadi. Qaytadan kiring.",
+  missing_field: "Majburiy maydon to'ldirilmagan",
+  bad_url: "Havola https:// bilan boshlanishi kerak",
+  file_too_big: "Fayl 10 MB dan katta.",
+  section_full: "Bu bo'limda juda ko'p yozuv bor.",
+  network: "Server bilan aloqa yo'q. Internetni tekshiring.",
+};
+
+// ─── state ───
+let token = null;
+let current = 'laws';
+let data = { laws: [], resources: [], samples: [], news: [] };
+try { token = sessionStorage.getItem('en_admin_token'); } catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) n.append(c);
+  return n;
+}
+function showMsg(box, text, ok) {
+  box.textContent = text;
+  box.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+function hideMsg(box) { box.className = 'msg hidden'; }
+
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  if (opts.json !== undefined) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(opts.json); }
+  let res;
+  try { res = await fetch(API_URL + path, { method: opts.method || 'GET', headers, body: opts.body }); }
+  catch (e) { throw { code: 'network' }; }
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== '/login') { logout(); throw { code: 'unauthorized' }; }
+  if (!res.ok) throw { code: body.error || 'error', field: body.field, left: body.left };
+  return body;
+}
+function errText(e) {
+  let t = ERRORS[e.code] || "Xatolik yuz berdi.";
+  if (e.field) {
+    const f = SECTIONS[current] && SECTIONS[current].fields.find((x) => x.name === e.field);
+    if (f) t += ': ' + f.label.replace(' *', '');
+  }
+  if (e.code === 'wrong_credentials' && e.left > 0) t += ` (${e.left} ta urinish qoldi)`;
+  return t;
+}
+
+// ─── login ───
+$('login-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const msg = $('login-msg');
+  hideMsg(msg);
+  if (!API_URL) { $('setup-warning').classList.remove('hidden'); return; }
+  $('login-btn').disabled = true;
+  try {
+    const r = await api('/login', { method: 'POST', json: { username: $('username').value.trim(), password: $('password').value } });
+    token = r.token;
+    try { sessionStorage.setItem('en_admin_token', token); } catch (e) {}
+    $('password').value = '';
+    openPanel();
+  } catch (e) {
+    showMsg(msg, errText(e));
+  } finally {
+    $('login-btn').disabled = false;
+  }
+});
+
+function logout() {
+  token = null;
+  try { sessionStorage.removeItem('en_admin_token'); } catch (e) {}
+  $('app').classList.add('hidden');
+  $('login').classList.remove('hidden');
+}
+$('logout').addEventListener('click', logout);
+
+async function openPanel() {
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  await reload();
+  selectSection(current);
+}
+
+async function reload() {
+  try { data = { ...data, ...(await api('/content?t=' + Date.now())) }; } catch (e) {}
+  renderTabs();
+}
+
+// ─── tabs / form / list ───
+function renderTabs() {
+  const tabs = $('tabs');
+  tabs.replaceChildren(
+    ...Object.entries(SECTIONS).map(([key, s]) =>
+      el('button', { class: 'tab' + (key === current ? ' active' : ''), type: 'button', onclick: () => selectSection(key) },
+        s.label, el('span', { class: 'count' }, '(' + (data[key] || []).length + ')'))),
+    el('button', { class: 'tab' + (current === 'users' ? ' active' : ''), type: 'button', onclick: () => selectSection('users') },
+      '👥 Foydalanuvchilar'),
+    el('button', { class: 'tab' + (current === 'logs' ? ' active' : ''), type: 'button', onclick: () => selectSection('logs') },
+      '🕒 Admin tarixi'));
+}
+
+// ─── activity log ───
+const EVENTS = {
+  login_ok: '✅ Kirdi',
+  login_fail: "❌ Noto'g'ri parol",
+  locked: '🔒 Bloklandi (15 daq.)',
+  add: "➕ Qo'shdi",
+  delete: "🗑️ O'chirdi",
+  user_block: '⛔ Foydalanuvchini blokladi',
+  user_unblock: '✅ Blokdan chiqardi',
+  user_delete: "🗑️ Foydalanuvchini o'chirdi",
+  register: "🆕 Ro'yxatdan o'tdi",
+  login: '✅ Kirdi',
+  visit: '🔁 Qayta kirdi',
+};
+const SECTION_NAMES = { laws: 'Hujjatlar', resources: 'Resurslar', samples: 'Namunalar', news: 'Yangiliklar' };
+
+function fmtTime(iso) {
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+async function showLogs() {
+  $('add-form').classList.add('hidden');
+  $('grid').classList.add('full');
+  $('list-title').textContent = 'Admin panelga kirishlar va o\'zgarishlar tarixi';
+  $('list').replaceChildren(el('div', { class: 'empty' }, 'Yuklanmoqda...'));
+  let logs = [];
+  try { logs = (await api('/logs')).logs || []; }
+  catch (e) { $('list').replaceChildren(el('div', { class: 'empty' }, errText(e))); return; }
+  if (current !== 'logs') return;
+
+  const weekAgo = Date.now() - 7 * 864e5;
+  const recent = logs.filter((x) => new Date(x.at).getTime() > weekAgo);
+  const lastOk = logs.find((x) => x.type === 'login_ok');
+  const stats = el('div', { class: 'stats' },
+    el('div', { class: 'stat' }, el('b', {}, String(recent.filter((x) => x.type === 'login_ok').length)), 'muvaffaqiyatli kirish (7 kun)'),
+    el('div', { class: 'stat' }, el('b', {}, String(recent.filter((x) => x.type === 'login_fail' || x.type === 'locked').length)), "noto'g'ri urinish (7 kun)"),
+    el('div', { class: 'stat' }, el('b', {}, lastOk ? fmtTime(lastOk.at) : '—'), 'oxirgi kirish'));
+
+  if (!logs.length) {
+    $('list').replaceChildren(stats, el('div', { class: 'empty' }, "Hali yozuv yo'q."));
+    return;
+  }
+  const rows = logs.map((x) => el('tr', {},
+    el('td', { class: 'when' }, fmtTime(x.at)),
+    el('td', {}, el('span', { class: 'ev ' + x.type }, EVENTS[x.type] || x.type)),
+    el('td', {}, x.type === 'add' || x.type === 'delete'
+      ? `${SECTION_NAMES[x.section] || x.section}: ${x.title || ''}`
+      : (x.user ? 'Login: ' + x.user : '')),
+    el('td', {}, x.ip || '—', x.place ? el('div', { class: 'hint' }, x.place) : null),
+    el('td', {}, x.device || '')));
+  $('list').replaceChildren(stats, el('div', { class: 'table-wrap' }, el('table', {},
+    el('thead', {}, el('tr', {}, ['Vaqt', 'Hodisa', 'Tafsilot', 'IP / joy', 'Qurilma'].map((h) => el('th', {}, h)))),
+    el('tbody', {}, rows))));
+}
+
+// ─── site users ───
+let usersData = { users: [], entries: [] };
+let userFilter = '';
+
+async function showUsers() {
+  $('add-form').classList.add('hidden');
+  $('grid').classList.add('full');
+  $('list-title').textContent = 'Saytga login bilan kirgan foydalanuvchilar';
+  $('list').replaceChildren(el('div', { class: 'empty' }, 'Yuklanmoqda...'));
+  try { usersData = await api('/users'); }
+  catch (e) { $('list').replaceChildren(el('div', { class: 'empty' }, errText(e))); return; }
+  if (current === 'users') renderUsers();
+}
+
+function renderUsers() {
+  const { users, entries } = usersData;
+  const today = new Date().toDateString();
+  const weekAgo = Date.now() - 7 * 864e5;
+  const todayUsers = new Set(entries.filter((x) => new Date(x.at).toDateString() === today).map((x) => x.username));
+  const weekUsers = new Set(entries.filter((x) => new Date(x.at).getTime() > weekAgo).map((x) => x.username));
+  const stats = el('div', { class: 'stats' },
+    el('div', { class: 'stat' }, el('b', {}, String(users.length)), "ro'yxatdan o'tgan"),
+    el('div', { class: 'stat' }, el('b', {}, String(todayUsers.size)), 'bugun kirgan'),
+    el('div', { class: 'stat' }, el('b', {}, String(weekUsers.size)), 'oxirgi 7 kunda kirgan'),
+    el('div', { class: 'stat' }, el('b', {}, String(users.filter((u) => u.blocked).length)), 'bloklangan'));
+
+  const search = el('input', { class: 'search', placeholder: "Qidirish: ism, login yoki guruh", value: userFilter,
+    oninput: (e) => { userFilter = e.target.value; drawTable(); } });
+  const tableBox = el('div', { class: 'table-wrap' });
+
+  function drawTable() {
+    const q = userFilter.trim().toLowerCase();
+    const shown = users.filter((u) => !q || [u.fullName, u.username, u.group].join(' ').toLowerCase().includes(q));
+    if (!shown.length) { tableBox.replaceChildren(el('div', { class: 'empty' }, users.length ? 'Topilmadi.' : "Hali hech kim ro'yxatdan o'tmagan.")); return; }
+    tableBox.replaceChildren(el('table', {},
+      el('thead', {}, el('tr', {}, ['Ism-familiya', 'Login', 'OTM / guruh', "Ro'yxatdan o'tgan", 'Oxirgi kirish', 'Kirishlar', 'Holat', ''].map((h) => el('th', {}, h)))),
+      el('tbody', {}, shown.map((u) => el('tr', {},
+        el('td', {}, el('b', {}, u.fullName || '—')),
+        el('td', {}, u.username),
+        el('td', {}, u.group || '—'),
+        el('td', { class: 'when' }, u.createdAt ? fmtTime(u.createdAt) : '—'),
+        el('td', { class: 'when' }, u.lastLogin ? fmtTime(u.lastLogin) : '—'),
+        el('td', {}, String(u.loginCount || 0)),
+        el('td', {}, el('span', { class: u.blocked ? 'status-blocked' : 'status-active' }, u.blocked ? 'Bloklangan' : 'Faol')),
+        el('td', {}, el('div', { class: 'row-actions' },
+          el('button', { class: 'btn-sm', type: 'button', onclick: () => toggleBlock(u) }, u.blocked ? 'Blokdan chiqarish' : 'Bloklash'),
+          el('button', { class: 'btn-del', type: 'button', onclick: () => deleteUser(u) }, "O'chirish"))))))));
+  }
+  drawTable();
+
+  const entryRows = entries.slice(0, 100).map((x) => el('tr', {},
+    el('td', { class: 'when' }, fmtTime(x.at)),
+    el('td', {}, el('span', { class: 'ev ' + x.type }, EVENTS[x.type] || x.type)),
+    el('td', {}, el('b', {}, x.fullName || ''), el('div', { class: 'hint' }, `${x.username} · ${x.group || ''}`)),
+    el('td', {}, x.ip || '—', x.place ? el('div', { class: 'hint' }, x.place) : null),
+    el('td', {}, x.device || '')));
+
+  $('list').replaceChildren(
+    stats, search, tableBox,
+    el('h3', { class: 'sub' }, "Oxirgi kirishlar (60 kun saqlanadi)"),
+    entries.length
+      ? el('div', { class: 'table-wrap' }, el('table', {},
+          el('thead', {}, el('tr', {}, ['Vaqt', 'Hodisa', 'Foydalanuvchi', 'IP / joy', 'Qurilma'].map((h) => el('th', {}, h)))),
+          el('tbody', {}, entryRows)))
+      : el('div', { class: 'empty' }, "Hali kirishlar yo'q."));
+}
+
+async function toggleBlock(u) {
+  const action = u.blocked ? 'blokdan chiqarilsinmi' : 'bloklansinmi? U saytga login bilan kira olmaydi';
+  if (!confirm(`${u.fullName} (${u.username}) ${action}?`)) return;
+  try {
+    const r = await api(`/users/${encodeURIComponent(u.username)}/block`, { method: 'POST', json: { blocked: !u.blocked } });
+    u.blocked = r.blocked;
+    renderUsers();
+  } catch (e) { alert(errText(e)); }
+}
+
+async function deleteUser(u) {
+  if (!confirm(`${u.fullName} (${u.username}) akkaunti o'chirilsinmi? Buni qaytarib bo'lmaydi.`)) return;
+  try {
+    await api(`/users/${encodeURIComponent(u.username)}`, { method: 'DELETE' });
+    usersData.users = usersData.users.filter((x) => x.username !== u.username);
+    renderUsers();
+  } catch (e) { alert(errText(e)); }
+}
+
+function selectSection(key) {
+  current = key;
+  renderTabs();
+  if (key === 'logs') { showLogs(); return; }
+  if (key === 'users') { showUsers(); return; }
+  $('add-form').classList.remove('hidden');
+  $('grid').classList.remove('full');
+  const s = SECTIONS[key];
+  $('form-title').textContent = "Yangi qo'shish — " + s.label.replace(/^\S+\s/, '');
+  $('form-hint').textContent = s.hint;
+  hideMsg($('form-msg'));
+  $('fields').replaceChildren(...s.fields.map((f) => {
+    const id = 'f_' + f.name;
+    let input;
+    if (f.type === 'textarea') input = el('textarea', { id, name: f.name, placeholder: f.placeholder });
+    else if (f.type === 'select') input = el('select', { id, name: f.name }, f.options.map((o) => el('option', { value: o }, o)));
+    else input = el('input', { id, name: f.name, type: f.type || 'text', placeholder: f.placeholder, accept: f.accept,
+                              list: f.datalist ? id + '_list' : null });
+    return el('div', {},
+      el('label', { for: id }, f.label),
+      input,
+      f.datalist ? el('datalist', { id: id + '_list' }, f.datalist.map((o) => el('option', { value: o }))) : null,
+      f.hint ? el('div', { class: 'hint' }, f.hint) : null);
+  }));
+  renderList();
+}
+
+function renderList() {
+  const s = SECTIONS[current];
+  const items = data[current] || [];
+  $('list-title').textContent = 'Qo\'shilganlar (' + items.length + ')';
+  if (!items.length) {
+    $('list').replaceChildren(el('div', { class: 'empty' }, "Hali hech narsa qo'shilmagan."));
+    return;
+  }
+  $('list').replaceChildren(...items.map((x) => {
+    const v = s.render(x);
+    return el('div', { class: 'item' },
+      el('div', { class: 'item-body' },
+        el('div', { class: 'item-meta' }, v.meta.filter(Boolean).map((m) => el('span', { class: 'chip' }, m))),
+        el('div', { class: 'item-title' }, v.title),
+        v.text ? el('div', { class: 'item-text' }, v.text) : null,
+        v.extra && v.extra.length ? el('div', { class: 'item-text' }, v.extra.map((p) => '• ' + p).join('\n')) : null,
+        v.url ? el('a', { href: v.url, target: '_blank', rel: 'noopener' }, v.url) : null),
+      el('button', { class: 'btn-del', type: 'button', onclick: () => removeItem(x) }, "O'chirish"));
+  }));
+}
+
+async function removeItem(x) {
+  const name = x.title || x.name;
+  if (!confirm(`"${name}" o'chirilsinmi? Buni qaytarib bo'lmaydi.`)) return;
+  try {
+    await api(`/items/${current}/${encodeURIComponent(x.id)}`, { method: 'DELETE' });
+    data[current] = data[current].filter((i) => i.id !== x.id);
+    renderTabs();
+    renderList();
+  } catch (e) {
+    alert(errText(e));
+  }
+}
+
+$('add-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const s = SECTIONS[current];
+  const msg = $('form-msg');
+  hideMsg(msg);
+
+  const body = {};
+  let file = null;
+  for (const f of s.fields) {
+    const input = $('f_' + f.name);
+    if (f.type === 'file') { file = input.files[0] || null; continue; }
+    body[f.name] = input.value.trim();
+    if (f.required && !body[f.name]) {
+      showMsg(msg, "Majburiy maydonni to'ldiring: " + f.label.replace(' *', ''));
+      input.focus();
+      return;
+    }
+  }
+  if (file && file.size > 10 * 1024 * 1024) { showMsg(msg, ERRORS.file_too_big); return; }
+
+  $('add-btn').disabled = true;
+  try {
+    if (file) {
+      const fd = new FormData();
+      fd.append('file', file);
+      const up = await api('/upload', { method: 'POST', body: fd });
+      body.fileId = up.fileId;
+      body.fileName = up.fileName;
+    }
+    const { item } = await api('/items/' + current, { method: 'POST', json: body });
+    data[current] = [item, ...(data[current] || [])];
+    selectSection(current); // clears the form
+    showMsg($('form-msg'), "Qo'shildi! Saytda 1 daqiqa ichida ko'rinadi.", true);
+  } catch (e) {
+    showMsg(msg, errText(e));
+  } finally {
+    $('add-btn').disabled = false;
+  }
+});
+
+if (!API_URL) $('setup-warning').classList.remove('hidden');
+if (token) openPanel();
+</script>
+</body>
+</html>

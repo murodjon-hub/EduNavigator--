@@ -3,6 +3,8 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet, SafeAreaView, Sta
 import { colors, spacing, borderRadius, typography } from '../theme/colors';
 import { useLanguage } from '../context/LanguageContext';
 import { useResponsive } from '../hooks/useResponsive';
+import { AdminNews } from '../components/AdminContent';
+import AccountButton from '../components/AccountButton';
 
 const SECTION_META = [
   { id: 1, icon: '📖', color: '#1565C0', tab: 'Guide' },
@@ -79,6 +81,7 @@ export default function HomeScreen({ navigation }) {
             <Text style={[styles.headerTitle, isDesktop && styles.headerTitleDesktop]}>{t.home.tagline}</Text>
             <Text style={styles.headerSubtitle}>{t.home.subtitle}</Text>
             {!isDesktop && <LangSwitcher />}
+            {!isDesktop && <AccountButton variant="header" />}
           </View>
           <View style={styles.headerDecoration}>
             <Text style={[styles.decorationIcon, isDesktop && styles.decorationIconDesktop]}>📚</Text>
@@ -94,6 +97,9 @@ export default function HomeScreen({ navigation }) {
             </View>
           ))}
         </View>
+
+        {/* Added from the admin panel */}
+        <AdminNews />
 
         <Text style={styles.sectionTitle}>{t.home.sections_title}</Text>
 

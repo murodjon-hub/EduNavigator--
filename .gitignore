@@ -25,3 +25,9 @@ yarn-error.*
 
 # Scratch output from tools/cutout_hero.py
 tools/_preview.png
+
+# Local secrets for `npx wrangler dev` — never commit
+.dev.vars
+
+# Local state of `wrangler dev`
+.wrangler/

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { colors, spacing, borderRadius, typography } from '../theme/colors';
 import { useResponsive } from '../hooks/useResponsive';
+import { AdminLaws } from '../components/AdminContent';
 
 const LAWS = [
   {
@@ -432,6 +433,9 @@ export default function LawsScreen({ navigation }) {
           </View>
         ))}
         </View>
+
+        {/* Added from the admin panel */}
+        <AdminLaws />
 
         {/* Requirements */}
         {REQUIREMENTS.map((req, index) => (

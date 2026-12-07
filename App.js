@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import { colors } from './src/theme/colors';
 import { LanguageProvider, useLanguage } from './src/context/LanguageContext';
+import { AuthProvider } from './src/context/AuthContext';
+import AccountButton from './src/components/AccountButton';
 
 import HomeScreen from './src/screens/HomeScreen';
 import GuideScreen from './src/screens/GuideScreen';
@@ -124,6 +126,9 @@ function AppContent() {
             })}
           </View>
 
+          {/* Optional sign-in for site users */}
+          <AccountButton variant="sidebar" />
+
           {/* Language switcher */}
           <View style={styles.sidebarLang}>
             <Text style={styles.sidebarLangHeading}>Til / Язык</Text>
@@ -185,7 +190,9 @@ function AppContent() {
 export default function App() {
   return (
     <LanguageProvider>
-      <AppContent />
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </LanguageProvider>
   );
 }

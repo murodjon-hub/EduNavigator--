@@ -13,6 +13,7 @@ import {
 import { colors, spacing, borderRadius, typography } from '../theme/colors';
 import { useLanguage } from '../context/LanguageContext';
 import { useResponsive } from '../hooks/useResponsive';
+import { AdminSamples } from '../components/AdminContent';
 
 const SAMPLES = [
   {
@@ -572,6 +573,9 @@ export default function SamplesScreen() {
             </TouchableOpacity>
           ))}
         </View>
+
+        {/* Added from the admin panel */}
+        <AdminSamples />
 
         {/* Tips for using samples */}
         <View style={styles.usageTipsCard}>
