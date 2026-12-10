@@ -16,7 +16,12 @@ Yana 2 ta bo'lim bor:
 - **👥 Foydalanuvchilar** — saytda login bilan ro'yxatdan o'tgan talabalar: ism-familiya, OTM/guruh, qachon va qayerdan kirgani. Bu yerdan ularni bloklash yoki o'chirish mumkin.
 - **🕒 Admin tarixi** — admin panelga kim kirgani, noto'g'ri parol urinishlari va qo'shilgan/o'chirilgan ma'lumotlar.
 
-Saytda login **ixtiyoriy**: sayt hammaga ochiq, "👤 Kirish" tugmasi kompyuterda chap menyuda, telefonda bosh sahifa tepasida turadi.
+- **📝 So'rovnoma** — talabalar to'ldirgan so'rovnoma javoblari: umumiy natijalar, har bir javob va Excel (CSV) yuklab olish.
+- **📥 Zaxira nusxa** (yuqorida) — barcha ma'lumotlarni bitta JSON faylga yuklab oladi.
+
+Bosh sahifa (`edunavigator.site`) hammaga ochiq. **"Platformaga kirish"** bosilganda (`/app/`) login yoki ro'yxatdan o'tish so'raladi; sayt talabani 30 kun eslab qoladi.
+
+Bu login kim foydalanayotganini bilish uchun. Sayt matnlari (yo'riqnoma, namunalar) baribir sahifa bilan birga yuklanadi, shuning uchun bu maxfiy ma'lumotni yashirish vositasi emas.
 
 Saytning o'z ichidagi (kodga yozilgan) ma'lumotlari o'zgarmaydi. Admin paneldan qo'shilganlari ularning yoniga qo'shiladi.
 
@@ -92,6 +97,7 @@ Kompyuterda (localhost) sayt va admin panel `wrangler dev` ga o'zi ulanadi, hech
 Workers KV bepul rejasida kuniga 100 000 ta o'qish va 1 000 ta yozish mumkin.
 
 - Admin qo'shishi yoki o'chirishi — 2 ta yozish.
-- Talaba kirishi yoki ro'yxatdan o'tishi — 2 ta yozish. Eslab qolingan sessiya bilan qayta kirish kuniga faqat 1 marta hisoblanadi.
+- Talaba kirishi — 2 ta yozish, ro'yxatdan o'tishi — 3 ta. Eslab qolingan sessiya bilan qayta kirish kuniga faqat 1 marta hisoblanadi.
+- So'rovnoma to'ldirish — 2 ta yozish.
 
-Demak kuniga taxminan 400–450 ta talaba kirishigacha bepul. Undan oshsa, o'sha kuni yangi kirishlar ishlamay qoladi (sayt o'zi ochiq qoladi) — unda Workers Paid rejasiga (oyiga 5 $) o'tish kerak.
+Demak kuniga taxminan 300–400 ta faol talabagacha bepul. Undan oshsa, o'sha kuni yangi kirishlar ishlamay qoladi (sayt o'zi ochiq qoladi) — unda Workers Paid rejasiga (oyiga 5 $) o'tish kerak.

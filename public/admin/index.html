@@ -95,6 +95,18 @@
   .btn-sm:hover { background: #CFD8DC; }
   .status-blocked { color: var(--danger); font-weight: 700; font-size: 12px; }
   .status-active { color: var(--ok); font-weight: 700; font-size: 12px; }
+  .q-block { margin: 18px 0 6px; }
+  .q-title { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+  .bar-row { display: grid; grid-template-columns: minmax(140px, 38%) 1fr 64px; gap: 10px; align-items: center; margin: 5px 0; font-size: 13px; }
+  .bar-track { background: #EEF2F8; border-radius: 6px; height: 14px; overflow: hidden; }
+  .bar-fill { background: var(--primary); height: 100%; border-radius: 6px; }
+  .bar-num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  details.resp { border-top: 1px solid var(--border); padding: 10px 0; }
+  details.resp summary { cursor: pointer; font-size: 14px; }
+  details.resp dl { margin: 8px 0 0; font-size: 13px; }
+  details.resp dt { color: var(--muted); margin-top: 6px; }
+  details.resp dd { margin: 2px 0 0; }
   .setup { background: #FFF8E1; border: 1px solid #FFE082; color: #6D4C00; border-radius: 12px;
            padding: 14px 16px; font-size: 14px; margin-bottom: 16px; }
 </style>
@@ -125,6 +137,7 @@
     <span class="logo"><b>E</b><b>N</b></span>
     <h1>Admin panel</h1>
     <a href="/app/" target="_blank" rel="noopener">Saytni ochish ↗</a>
+    <button class="btn-ghost" id="backup" title="Barcha ma'lumotlarni bitta faylga yuklab olish">📥 Zaxira nusxa</button>
     <button class="btn-ghost" id="logout">Chiqish</button>
   </header>
   <main>
@@ -313,6 +326,8 @@ function renderTabs() {
         s.label, el('span', { class: 'count' }, '(' + (data[key] || []).length + ')'))),
     el('button', { class: 'tab' + (current === 'users' ? ' active' : ''), type: 'button', onclick: () => selectSection('users') },
       '👥 Foydalanuvchilar'),
+    el('button', { class: 'tab' + (current === 'survey' ? ' active' : ''), type: 'button', onclick: () => selectSection('survey') },
+      "📝 So'rovnoma"),
     el('button', { class: 'tab' + (current === 'logs' ? ' active' : ''), type: 'button', onclick: () => selectSection('logs') },
       '🕒 Admin tarixi'));
 }
@@ -460,10 +475,112 @@ async function deleteUser(u) {
   } catch (e) { alert(errText(e)); }
 }
 
+// ─── survey responses ───
+let surveyData = [];
+
+async function showSurvey() {
+  $('add-form').classList.add('hidden');
+  $('grid').classList.add('full');
+  $('list-title').textContent = "So'rovnoma javoblari";
+  $('list').replaceChildren(el('div', { class: 'empty' }, 'Yuklanmoqda...'));
+  try { surveyData = (await api('/survey')).responses || []; }
+  catch (e) { $('list').replaceChildren(el('div', { class: 'empty' }, errText(e))); return; }
+  if (current === 'survey') renderSurvey();
+}
+
+// Answers are keyed "1. Savol matni"; sort by that leading number.
+const byQuestionNo = (a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0);
+
+function surveyTally() {
+  // { questionId: { label: count } }, from the labelled answers
+  const tally = {};
+  for (const r of surveyData) {
+    for (const [q, v] of Object.entries(r.answers || {})) {
+      const t = (tally[q] = tally[q] || {});
+      for (const a of Array.isArray(v) ? v : [v]) t[a] = (t[a] || 0) + 1;
+    }
+  }
+  return tally;
+}
+
+function downloadFile(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = el('a', { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+function surveyCsv() {
+  const qids = [...new Set(surveyData.flatMap((r) => Object.keys(r.answers || {})))].sort(byQuestionNo);
+  const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const head = ['Vaqt', 'Ism-familiya', 'Login', 'OTM / guruh', ...qids];
+  const rows = surveyData.map((r) => [fmtTime(r.at), r.fullName, r.username, r.group,
+    ...qids.map((q) => { const v = (r.answers || {})[q]; return Array.isArray(v) ? v.join('; ') : v; })]);
+  // BOM so Excel opens Uzbek letters correctly
+  return '\ufeff' + [head, ...rows].map((row) => row.map(esc).join(',')).join('\r\n');
+}
+
+function renderSurvey() {
+  const total = surveyData.length;
+  const today = new Date().toDateString();
+  const stats = el('div', { class: 'stats' },
+    el('div', { class: 'stat' }, el('b', {}, String(total)), 'jami javob'),
+    el('div', { class: 'stat' }, el('b', {}, String(surveyData.filter((r) => new Date(r.at).toDateString() === today).length)), 'bugun'),
+    el('div', { class: 'stat' }, el('b', {}, String(new Set(surveyData.map((r) => r.username)).size)), 'qatnashgan talaba'));
+  if (!total) {
+    $('list').replaceChildren(stats, el('div', { class: 'empty' }, "Hali hech kim so'rovnomani to'ldirmagan."));
+    return;
+  }
+  const toolbar = el('div', { class: 'toolbar' },
+    el('button', { class: 'btn-sm', type: 'button', onclick: () => downloadFile(`sorovnoma-${new Date().toISOString().slice(0, 10)}.csv`, surveyCsv(), 'text/csv;charset=utf-8') },
+      '📊 Excel (CSV) yuklab olish'));
+
+  const tally = surveyTally();
+  const blocks = Object.keys(tally).sort(byQuestionNo).map((q) => {
+    const entries = Object.entries(tally[q]).sort((a, b) => b[1] - a[1]);
+    const max = Math.max(...entries.map((e) => e[1]), 1);
+    return el('div', { class: 'q-block' },
+      el('div', { class: 'q-title' }, q),
+      entries.map(([label, n]) => el('div', { class: 'bar-row' },
+        el('span', {}, label),
+        el('div', { class: 'bar-track' }, el('div', { class: 'bar-fill', style: `width:${(n / max) * 100}%` })),
+        el('span', { class: 'bar-num' }, `${n} · ${Math.round((n / total) * 100)}%`))));
+  });
+
+  const list = surveyData.slice(0, 200).map((r) => el('details', { class: 'resp' },
+    el('summary', {}, el('b', {}, r.fullName || r.username), ` · ${r.group || ''} · `, el('span', { class: 'hint' }, fmtTime(r.at))),
+    el('dl', {}, Object.keys(r.answers || {}).sort(byQuestionNo).flatMap((q) => {
+      const v = r.answers[q];
+      return [el('dt', {}, q), el('dd', {}, Array.isArray(v) ? v.join(', ') : v)];
+    }))));
+
+  $('list').replaceChildren(stats, toolbar,
+    el('h3', { class: 'sub' }, 'Umumiy natijalar'), ...blocks,
+    el('h3', { class: 'sub' }, 'Har bir javob (bosib oching)'), ...list);
+}
+
+// ─── backup ───
+$('backup').addEventListener('click', async () => {
+  const btn = $('backup');
+  btn.disabled = true;
+  btn.textContent = 'Tayyorlanmoqda...';
+  try {
+    const data = await api('/backup');
+    downloadFile(`edunavigator-zaxira-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json');
+  } catch (e) {
+    alert(errText(e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📥 Zaxira nusxa';
+  }
+});
+
 function selectSection(key) {
   current = key;
   renderTabs();
   if (key === 'logs') { showLogs(); return; }
+  if (key === 'survey') { showSurvey(); return; }
   if (key === 'users') { showUsers(); return; }
   $('add-form').classList.remove('hidden');
   $('grid').classList.remove('full');

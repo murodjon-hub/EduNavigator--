@@ -8,7 +8,9 @@ import {
   StatusBar,
   TouchableOpacity,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ActivityIndicator } from 'react-native';
+import { ADMIN_API_URL } from '../config';
+import { SURVEY_QUESTIONS } from '../data/surveyQuestions';
 import { colors, spacing, borderRadius, typography } from '../theme/colors';
 import { useResponsive } from '../hooks/useResponsive';
 
@@ -37,73 +39,62 @@ function BarChart({ data, color }) {
   );
 }
 
-const DEMO_DATA = [
-  {
-    question: 'Qaysi turdagi ilmiy ish yozyapsiz?',
-    color: '#1565C0',
-    data: [
-      { label: 'Kurs ishi', count: 145 },
-      { label: 'BM (Bitiruv)', count: 112 },
-      { label: 'Magistrlik dissertatsiyasi', count: 43 },
-      { label: 'Ilmiy maqola', count: 28 },
-    ],
-  },
-  {
-    question: 'Eng ko\'p uchraydigan qiyinchilik',
-    color: '#6A1B9A',
-    data: [
-      { label: 'Ilmiy uslubda yozish', count: 143 },
-      { label: 'Adabiyot topish', count: 128 },
-      { label: 'Plagiarizm muammosi', count: 97 },
-      { label: 'Ma\'lumot tahlili', count: 84 },
-      { label: 'Rasmiylash', count: 71 },
-      { label: 'Mavzu tanlash', count: 45 },
-    ],
-  },
-  {
-    question: 'Ilmiy rahbar bilan muloqot',
-    color: '#00695C',
-    data: [
-      { label: 'Juda samarali', count: 89 },
-      { label: 'O\'rtacha', count: 167 },
-      { label: 'Kam samarali', count: 102 },
-      { label: 'Deyarli aloqa yo\'q', count: 42 },
-    ],
-  },
-  {
-    question: 'Eng muhim yordam turi',
-    color: '#0277BD',
-    data: [
-      { label: 'Bosqichma-bosqich yo\'riqnoma', count: 178 },
-      { label: 'Namuna ishlar', count: 156 },
-      { label: 'AI yordamchi', count: 134 },
-      { label: 'Shablonlar', count: 98 },
-      { label: 'Online maslahatlar', count: 67 },
-    ],
-  },
-];
+const CHART_COLORS = ['#1565C0', '#6A1B9A', '#00695C', '#0277BD', '#AD1457', '#EF6C00', '#2E7D32', '#4527A0'];
+const DIFFICULTY_QUESTION_ID = 7; // "Ilmiy ish yozish jarayoni qanchalik qiyin?" (1–5)
 
-const DIFFICULTY_DATA = [
-  { score: 1, label: 'Oson', count: 12 },
-  { score: 2, label: 'Biroz qiyin', count: 45 },
-  { score: 3, label: 'O\'rtacha', count: 134 },
-  { score: 4, label: 'Qiyin', count: 189 },
-  { score: 5, label: 'Juda qiyin', count: 148 },
-];
+// Shortens "1 — Oson" to "Oson" for chart labels.
+const optionLabel = (o) => o.replace(/^\d\s*—\s*/, '');
 
 export default function ResultsScreen({ navigation }) {
-  const [localResponses, setLocalResponses] = useState(0);
   const { isDesktop } = useResponsive();
-  const totalResponses = 528;
-  const avgDifficulty = '3.9';
+  const [stats, setStats] = useState(null); // { total, counts: { [questionId]: { [optionIndex]: n } } }
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem('survey_responses').then((data) => {
-      if (data) {
-        setLocalResponses(JSON.parse(data).length);
-      }
-    });
+    let alive = true;
+    if (!ADMIN_API_URL) {
+      setStats({ total: 0, counts: {} });
+      return undefined;
+    }
+    fetch(`${ADMIN_API_URL}/survey/stats`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => alive && setStats(d))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
   }, []);
+
+  const total = stats ? stats.total : 0;
+  const countsFor = (q) =>
+    q.options.map((o, i) => ({ label: optionLabel(o), count: (stats && stats.counts[q.id] && stats.counts[q.id][i]) || 0 }));
+
+  const difficultyQ = SURVEY_QUESTIONS.find((q) => q.id === DIFFICULTY_QUESTION_ID);
+  const difficulty = difficultyQ ? countsFor(difficultyQ) : [];
+  const diffVotes = difficulty.reduce((a, d) => a + d.count, 0);
+  const avgDifficulty = diffVotes
+    ? (difficulty.reduce((a, d, i) => a + d.count * (i + 1), 0) / diffVotes).toFixed(1)
+    : '—';
+  const hardShare = diffVotes ? Math.round(((difficulty[3].count + difficulty[4].count) / diffVotes) * 100) : 0;
+
+  const charts = SURVEY_QUESTIONS.filter((q) => q.id !== DIFFICULTY_QUESTION_ID).map((q, i) => ({
+    question: q.question,
+    color: CHART_COLORS[i % CHART_COLORS.length],
+    data: countsFor(q).sort((a, b) => b.count - a.count),
+  }));
+
+  // The most chosen answer of a few key questions, as a share of all responses.
+  const insights = total
+    ? [1, 2, 3, 6]
+        .map((id) => SURVEY_QUESTIONS.find((q) => q.id === id))
+        .filter(Boolean)
+        .map((q) => {
+          const top = countsFor(q).sort((a, b) => b.count - a.count)[0];
+          if (!top || !top.count) return null;
+          return `📌 «${q.question}» — eng ko'p javob: ${top.label} (${Math.round((top.count / total) * 100)}%)`;
+        })
+        .filter(Boolean)
+    : [];
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -114,7 +105,7 @@ export default function ResultsScreen({ navigation }) {
           <Text style={styles.backText}>← Orqaga</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>📊 Natijalar</Text>
-        <Text style={styles.headerSubtitle}>So'rovnoma statistikasi</Text>
+        <Text style={styles.headerSubtitle}>So'rovnoma statistikasi — haqiqiy javoblar asosida</Text>
       </View>
 
       <ScrollView
@@ -122,74 +113,102 @@ export default function ResultsScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContent, isDesktop && styles.scrollContentDesktop]}
       >
-        {/* Summary Cards */}
-        <View style={styles.summaryRow}>
-          <View style={[styles.summaryCard, { borderTopColor: colors.primary }]}>
-            <Text style={styles.summaryValue}>{totalResponses + localResponses}</Text>
-            <Text style={styles.summaryLabel}>Jami ishtirokchilar</Text>
+        {!stats && !failed && (
+          <View style={styles.stateBox}>
+            <ActivityIndicator color={colors.primary} />
           </View>
-          <View style={[styles.summaryCard, { borderTopColor: '#6A1B9A' }]}>
-            <Text style={[styles.summaryValue, { color: '#6A1B9A' }]}>{avgDifficulty}/5</Text>
-            <Text style={styles.summaryLabel}>O'rtacha qiyinlik</Text>
-          </View>
-          <View style={[styles.summaryCard, { borderTopColor: '#00695C' }]}>
-            <Text style={[styles.summaryValue, { color: '#00695C' }]}>{localResponses}</Text>
-            <Text style={styles.summaryLabel}>Qurilmadagi</Text>
-          </View>
-        </View>
+        )}
 
-        {/* Difficulty Rating */}
-        <Text style={styles.sectionTitle}>⭐ Qiyinlik darajasi</Text>
-        <View style={styles.ratingCard}>
-          {DIFFICULTY_DATA.map((item) => {
-            const max = Math.max(...DIFFICULTY_DATA.map((d) => d.count));
-            const pct = (item.count / max) * 100;
-            return (
-              <View key={item.score} style={styles.ratingRow}>
-                <Text style={styles.ratingLabel}>{item.score} — {item.label}</Text>
-                <View style={styles.ratingTrack}>
-                  <View
-                    style={[
-                      styles.ratingFill,
-                      {
-                        width: `${pct}%`,
-                        backgroundColor: item.score <= 2 ? '#43A047' : item.score === 3 ? '#FB8C00' : '#E53935',
-                      },
-                    ]}
-                  />
-                </View>
-                <Text style={styles.ratingCount}>{item.count}</Text>
+        {failed && (
+          <View style={styles.stateBox}>
+            <Text style={styles.stateText}>Natijalarni yuklab bo'lmadi. Internetni tekshirib, sahifani yangilang.</Text>
+          </View>
+        )}
+
+        {stats && (
+          <>
+            {/* Summary Cards */}
+            <View style={styles.summaryRow}>
+              <View style={[styles.summaryCard, { borderTopColor: colors.primary }]}>
+                <Text style={styles.summaryValue}>{total}</Text>
+                <Text style={styles.summaryLabel}>Jami ishtirokchilar</Text>
               </View>
-            );
-          })}
-          <Text style={styles.ratingNote}>
-            * Talabalarning 63% ilmiy ish yozishni qiyin deb baholaydi
-          </Text>
-        </View>
-
-        {/* Charts */}
-        {DEMO_DATA.map((chart, index) => (
-          <View key={index}>
-            <Text style={styles.sectionTitle}>{chart.question}</Text>
-            <View style={styles.chartCard}>
-              <BarChart data={chart.data} color={chart.color} />
+              <View style={[styles.summaryCard, { borderTopColor: '#6A1B9A' }]}>
+                <Text style={[styles.summaryValue, { color: '#6A1B9A' }]}>{avgDifficulty}/5</Text>
+                <Text style={styles.summaryLabel}>O'rtacha qiyinlik</Text>
+              </View>
+              <View style={[styles.summaryCard, { borderTopColor: '#00695C' }]}>
+                <Text style={[styles.summaryValue, { color: '#00695C' }]}>{diffVotes ? `${hardShare}%` : '—'}</Text>
+                <Text style={styles.summaryLabel}>Qiyin deb biladi</Text>
+              </View>
             </View>
-          </View>
-        ))}
 
-        {/* Key Insights */}
-        <Text style={styles.sectionTitle}>🔍 Asosiy xulosalar</Text>
-        <View style={styles.insightsCard}>
-          {[
-            '📌 Talabalarning 56% eng katta muammo sifatida ilmiy uslubda yozishni ko\'rsatdi',
-            '📌 Talabalarning 66% ilmiy rahbar bilan o\'rtacha yoki kam samarali muloqot qiladi',
-            '📌 63% bosqichma-bosqich yo\'riqnomani eng muhim yordam deb biladi',
-            '📌 AI yordamlarga qiziqish yuqori — 25% dan ortiq talaba AI ni afzal ko\'radi',
-            '📌 Kurs ishi yozayotgan talabalar ko\'pchilikni tashkil etadi (43%)',
-          ].map((insight, i) => (
-            <Text key={i} style={styles.insightText}>{insight}</Text>
-          ))}
-        </View>
+            {total === 0 ? (
+              <View style={styles.stateBox}>
+                <Text style={styles.stateIcon}>📝</Text>
+                <Text style={styles.stateText}>
+                  Hali hech kim so'rovnomada qatnashmagan. Birinchi bo'lib javob bering — natijalar shu yerda paydo bo'ladi.
+                </Text>
+              </View>
+            ) : (
+              <>
+                {/* Difficulty Rating */}
+                <Text style={styles.sectionTitle}>⭐ Qiyinlik darajasi</Text>
+                <View style={styles.ratingCard}>
+                  {difficulty.map((item, i) => {
+                    const max = Math.max(...difficulty.map((d) => d.count), 1);
+                    const pct = (item.count / max) * 100;
+                    const score = i + 1;
+                    return (
+                      <View key={score} style={styles.ratingRow}>
+                        <Text style={styles.ratingLabel}>{item.label === String(score) ? score : `${score} — ${item.label}`}</Text>
+                        <View style={styles.ratingTrack}>
+                          <View
+                            style={[
+                              styles.ratingFill,
+                              {
+                                width: `${pct}%`,
+                                backgroundColor: score <= 2 ? '#43A047' : score === 3 ? '#FB8C00' : '#E53935',
+                              },
+                            ]}
+                          />
+                        </View>
+                        <Text style={styles.ratingCount}>{item.count}</Text>
+                      </View>
+                    );
+                  })}
+                  {!!diffVotes && (
+                    <Text style={styles.ratingNote}>
+                      * Ishtirokchilarning {hardShare}% ilmiy ish yozishni qiyin yoki juda qiyin deb baholaydi
+                    </Text>
+                  )}
+                </View>
+
+                {/* Charts */}
+                {charts.map((chart, index) => (
+                  <View key={index}>
+                    <Text style={styles.sectionTitle}>{chart.question}</Text>
+                    <View style={styles.chartCard}>
+                      <BarChart data={chart.data} color={chart.color} />
+                    </View>
+                  </View>
+                ))}
+
+                {/* Key Insights */}
+                {insights.length > 0 && (
+                  <>
+                    <Text style={styles.sectionTitle}>🔍 Asosiy xulosalar</Text>
+                    <View style={styles.insightsCard}>
+                      {insights.map((insight, i) => (
+                        <Text key={i} style={styles.insightText}>{insight}</Text>
+                      ))}
+                    </View>
+                  </>
+                )}
+              </>
+            )}
+          </>
+        )}
 
         <TouchableOpacity
           style={styles.surveyButton}
@@ -203,6 +222,9 @@ export default function ResultsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  stateBox: { backgroundColor: colors.white, borderRadius: borderRadius.md, padding: spacing.lg, alignItems: 'center', marginVertical: spacing.md },
+  stateIcon: { fontSize: 36, marginBottom: spacing.sm },
+  stateText: { fontSize: typography.fontSizeSM, color: colors.textSecondary, textAlign: 'center', lineHeight: 20 },
   safeArea: {
     flex: 1,
     backgroundColor: colors.primary,

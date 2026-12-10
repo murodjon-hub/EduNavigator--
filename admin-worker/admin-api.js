@@ -13,7 +13,12 @@
  *   GET    /users                    -> { users, entries }  site accounts + sign-ins
  *   POST   /users/:username/block    body: { blocked: true|false }
  *   DELETE /users/:username
- * Site users (students; sign-in is optional on the site):
+ *   GET    /survey                   -> { responses }  every survey answer, with labels
+ *   GET    /backup                   -> everything, as one JSON file
+ * Survey:
+ *   POST   /survey                   body: { answers, idx }  (signed-in users)
+ *   GET    /survey/stats             -> { total, counts }  public, aggregated
+ * Site users (students; sign-in is required to open the app):
  *   POST   /auth/register            -> { token, user }  body: { username, password, fullName, group }
  *   POST   /auth/login               -> { token, user }  body: { username, password }
  *   GET    /auth/me                  -> { user }   with "Authorization: Bearer <user token>"
@@ -410,6 +415,7 @@ async function handleRegister(request, env, origin) {
   markSeen(u);
   await saveUser(env, u);
   await env.CONTENT.put(regKey, String(count + 1), { expirationTtl: 3600 });
+  await bumpUserCount(env, +1);
   await addEntry(env, request, 'register', u);
   return json({ token: await signUserToken(env, username), user: publicUser(u) }, 201, origin);
 }
@@ -480,6 +486,133 @@ async function handleAdminUsers(env, origin) {
     .sort((a, b) => String(b.lastLogin || '').localeCompare(String(a.lastLogin || '')));
   const entries = entryKeys.map((k) => k.metadata).filter(Boolean);
   return json({ users, entries }, 200, origin, { 'Cache-Control': 'no-store' });
+}
+
+
+// ─── public counters ────────────────────────────────────────────────────────
+
+async function bumpUserCount(env, delta) {
+  try {
+    const n = Number(await env.CONTENT.get('stat:users')) || 0;
+    await env.CONTENT.put('stat:users', String(Math.max(0, n + delta)));
+  } catch {
+    // A counter is cosmetic; never fail a sign-up over it.
+  }
+}
+
+// ─── survey ─────────────────────────────────────────────────────────────────
+
+const MAX_QUESTIONS = 40;
+const MAX_OPTIONS = 30;
+const MAX_SURVEYS_PER_DAY = 3; // per user
+const STATS_CACHE_MS = 5 * 60 * 1000;
+let statsCache = null; // per isolate; spares the daily KV list quota
+
+function cleanIndexes(idx) {
+  if (!idx || typeof idx !== 'object') return null;
+  const out = {};
+  const keys = Object.keys(idx).slice(0, MAX_QUESTIONS);
+  for (const k of keys) {
+    if (!/^\d{1,3}$/.test(k)) return null;
+    const v = idx[k];
+    const list = Array.isArray(v) ? v : [v];
+    if (!list.length || list.length > MAX_OPTIONS) return null;
+    if (!list.every((n) => Number.isInteger(n) && n >= 0 && n < MAX_OPTIONS)) return null;
+    out[k] = Array.isArray(v) ? [...new Set(list)] : v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function cleanAnswers(answers) {
+  const out = {};
+  if (!answers || typeof answers !== 'object') return out;
+  for (const key of Object.keys(answers).slice(0, MAX_QUESTIONS)) {
+    const v = answers[key];
+    const k = cleanText(key).slice(0, 300);
+    out[k] = Array.isArray(v) ? v.slice(0, MAX_OPTIONS).map((x) => cleanText(x).slice(0, 200)) : cleanText(v).slice(0, 200);
+  }
+  return out;
+}
+
+async function handleSurveySubmit(request, env, origin) {
+  const username = await readUserToken(request, env);
+  if (!username) return json({ error: 'unauthorized' }, 401, origin);
+  const u = await env.CONTENT.get('user:' + username, 'json');
+  if (!u || u.blocked) return json({ error: 'unauthorized' }, 401, origin);
+
+  const limitKey = 'svlimit:' + username;
+  const sent = Number(await env.CONTENT.get(limitKey)) || 0;
+  if (sent >= MAX_SURVEYS_PER_DAY) return json({ error: 'too_many' }, 429, origin);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: 'bad_request' }, 400, origin);
+  }
+  const idx = cleanIndexes(body.idx);
+  if (!idx) return json({ error: 'bad_request' }, 400, origin);
+
+  const now = Date.now();
+  const key = `survey:${String(9e15 - now).padStart(16, '0')}-${crypto.randomUUID().slice(0, 6)}`;
+  const at = new Date(now).toISOString();
+  const response = {
+    at,
+    username: u.username,
+    fullName: u.fullName,
+    group: u.group,
+    answers: cleanAnswers(body.answers),
+  };
+  // Answer indexes ride in metadata, so the public stats need only list calls.
+  await env.CONTENT.put(key, JSON.stringify(response), { metadata: { at, idx } });
+  await env.CONTENT.put(limitKey, String(sent + 1), { expirationTtl: 24 * 3600 });
+  statsCache = null;
+  return json({ ok: true }, 201, origin);
+}
+
+async function surveyStats(env) {
+  if (statsCache && Date.now() - statsCache.time < STATS_CACHE_MS) return statsCache.data;
+  const keys = await listAll(env, 'survey:', 10000);
+  const counts = {};
+  for (const k of keys) {
+    const idx = (k.metadata && k.metadata.idx) || {};
+    for (const [q, v] of Object.entries(idx)) {
+      const c = (counts[q] = counts[q] || {});
+      for (const i of Array.isArray(v) ? v : [v]) c[i] = (c[i] || 0) + 1;
+    }
+  }
+  const data = { total: keys.length, counts };
+  statsCache = { time: Date.now(), data };
+  return data;
+}
+
+async function readSurveyResponses(env, max) {
+  const keys = await listAll(env, 'survey:', max);
+  const values = await Promise.all(keys.map((k) => env.CONTENT.get(k.name, 'json')));
+  return values.filter(Boolean);
+}
+
+async function handleBackup(env, origin) {
+  const [laws, resources, samples, news, userKeys, responses, logs] = await Promise.all([
+    ...SECTIONS.map((s) => readSection(env, s)),
+    listAll(env, 'user:', 5000),
+    readSurveyResponses(env, 5000),
+    env.CONTENT.get('log:events', 'json'),
+  ]);
+  const users = userKeys.map((k) => ({ username: k.name.slice(5), ...(k.metadata || {}) }));
+  return json(
+    {
+      exportedAt: new Date().toISOString(),
+      note: "EduNavigator zaxira nusxasi. Parollar bu faylda yo'q.",
+      content: { laws, resources, samples, news },
+      users,
+      survey: responses,
+      adminLog: logs || [],
+    },
+    200,
+    origin,
+    { 'Cache-Control': 'no-store' }
+  );
 }
 
 // ─── routes ─────────────────────────────────────────────────────────────────
@@ -566,10 +699,18 @@ export default {
 
     // ── public ──
     if (request.method === 'GET' && pathname === '/content') {
-      const [laws, resources, samples, news] = await Promise.all(
-        SECTIONS.map((s) => readSection(env, s))
-      );
-      return json({ laws, resources, samples, news }, 200, origin, {
+      const [laws, resources, samples, news, users] = await Promise.all([
+        ...SECTIONS.map((s) => readSection(env, s)),
+        env.CONTENT.get('stat:users'),
+      ]);
+      // First run after this update: count the accounts that already exist.
+      let userCount = Number(users) || 0;
+      if (users === null) {
+        userCount = (await listAll(env, 'user:', 5000)).length;
+        await env.CONTENT.put('stat:users', String(userCount));
+      }
+      const stats = { users: userCount };
+      return json({ laws, resources, samples, news, stats }, 200, origin, {
         'Cache-Control': 'public, max-age=30',
       });
     }
@@ -586,6 +727,13 @@ export default {
       return handleLogin(request, env, origin);
     }
 
+    if (request.method === 'GET' && pathname === '/survey/stats') {
+      return json(await surveyStats(env), 200, origin, { 'Cache-Control': 'public, max-age=60' });
+    }
+    if (request.method === 'POST' && pathname === '/survey') {
+      return handleSurveySubmit(request, env, origin);
+    }
+
     // ── site users ──
     if (request.method === 'POST' && pathname === '/auth/register') {
       return handleRegister(request, env, origin);
@@ -599,6 +747,14 @@ export default {
 
     if (!(await verifyToken(request, env))) {
       return json({ error: 'unauthorized' }, 401, origin);
+    }
+
+    if (request.method === 'GET' && pathname === '/survey') {
+      const responses = await readSurveyResponses(env, 2000);
+      return json({ responses }, 200, origin, { 'Cache-Control': 'no-store' });
+    }
+    if (request.method === 'GET' && pathname === '/backup') {
+      return handleBackup(env, origin);
     }
 
     if (request.method === 'GET' && pathname === '/logs') {
@@ -621,6 +777,7 @@ export default {
       }
       if (request.method === 'DELETE' && parts.length === 2) {
         await env.CONTENT.delete('user:' + username);
+        await bumpUserCount(env, -1);
         await addLog(env, request, { type: 'user_delete', title: `${u.fullName} (${u.username})` });
         return json({ ok: true }, 200, origin);
       }

@@ -4,6 +4,26 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Linking } from 'react-native';
 import { colors } from '../theme/colors';
 import { useAdminContent, fileUrl } from '../hooks/useAdminContent';
+import { useLanguage } from '../context/LanguageContext';
+
+// The labels around admin content follow the chosen language; the content
+// itself is shown as the admin typed it.
+const L = {
+  uz: { openDoc: 'Hujjatni ochish →', newSamples: 'Yangi namunalar', download: 'Yuklab olish', file: 'fayl', open: 'Ochish →', news: "Yangiliklar va e'lonlar", more: 'Batafsil →' },
+  ru: { openDoc: 'Открыть документ →', newSamples: 'Новые образцы', download: 'Скачать', file: 'файл', open: 'Открыть →', news: 'Новости и объявления', more: 'Подробнее →' },
+  en: { openDoc: 'Open document →', newSamples: 'New samples', download: 'Download', file: 'file', open: 'Open →', news: 'News and announcements', more: 'Read more →' },
+};
+
+function useLabels() {
+  const { lang } = useLanguage();
+  return L[lang] || L.uz;
+}
+
+// "2026-12-07" -> "07.12.2026"
+function fmtDate(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : d;
+}
 
 function open(url) {
   if (url) Linking.openURL(url).catch(() => {});
@@ -23,6 +43,7 @@ function groupBy(list, key) {
 // ─── Hujjatlar (Laws screen) ────────────────────────────────────────────────
 function LawCard({ item }) {
   const [expanded, setExpanded] = useState(false);
+  const l = useLabels();
   return (
     <TouchableOpacity style={styles.card} onPress={() => setExpanded(!expanded)} activeOpacity={0.7}>
       <View style={styles.row}>
@@ -41,7 +62,7 @@ function LawCard({ item }) {
           ))}
           {!!item.url && (
             <TouchableOpacity onPress={() => open(item.url)}>
-              <Text style={styles.link}>Hujjatni ochish →</Text>
+              <Text style={styles.link}>{l.openDoc}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -103,10 +124,11 @@ export function AdminResources() {
 // ─── Namunalar (Samples screen) ─────────────────────────────────────────────
 export function AdminSamples() {
   const { samples } = useAdminContent();
+  const l = useLabels();
   if (!samples.length) return null;
   return (
     <View style={styles.section}>
-      <Text style={styles.heading}>🆕 Yangi namunalar ({samples.length})</Text>
+      <Text style={styles.heading}>🆕 {l.newSamples} ({samples.length})</Text>
       {samples.map((s) => {
         const link = s.fileId ? fileUrl(s.fileId) : s.url;
         return (
@@ -122,7 +144,7 @@ export function AdminSamples() {
             <Text style={styles.title}>{s.title}</Text>
             {!!s.description && <Text style={styles.body}>{s.description}</Text>}
             {!!link && (
-              <Text style={styles.link}>{s.fileId ? `⬇️ Yuklab olish (${s.fileName || 'fayl'})` : 'Ochish →'}</Text>
+              <Text style={styles.link}>{s.fileId ? `⬇️ ${l.download} (${s.fileName || l.file})` : l.open}</Text>
             )}
           </TouchableOpacity>
         );
@@ -134,18 +156,19 @@ export function AdminSamples() {
 // ─── Yangiliklar (Home screen) ──────────────────────────────────────────────
 export function AdminNews() {
   const { news } = useAdminContent();
+  const l = useLabels();
   if (!news.length) return null;
   return (
     <View style={[styles.section, styles.newsWrap]}>
-      <Text style={styles.heading}>📢 Yangiliklar va e'lonlar</Text>
+      <Text style={styles.heading}>📢 {l.news}</Text>
       {news.slice(0, 5).map((n) => (
         <View key={n.id} style={[styles.card, styles.newsCard]}>
-          <Text style={styles.meta}>{n.date}</Text>
+          <Text style={styles.meta}>{fmtDate(n.date)}</Text>
           <Text style={styles.title}>{n.title}</Text>
           {!!n.body && <Text style={styles.body}>{n.body}</Text>}
           {!!n.url && (
             <TouchableOpacity onPress={() => open(n.url)}>
-              <Text style={styles.link}>Batafsil →</Text>
+              <Text style={styles.link}>{l.more}</Text>
             </TouchableOpacity>
           )}
         </View>

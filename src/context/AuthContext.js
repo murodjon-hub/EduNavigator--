@@ -1,5 +1,6 @@
-// Optional sign-in for site users. The site stays fully open; signing in only
-// lets the admin see who uses it (admin panel → Foydalanuvchilar).
+// Sign-in for site users. The app (/app/) asks for it before it opens (see
+// components/AuthGate.js); the admin sees who signs in (admin panel →
+// Foydalanuvchilar). The landing page at / stays open to everyone.
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ADMIN_API_URL } from '../config';
@@ -7,7 +8,7 @@ import { ADMIN_API_URL } from '../config';
 const TOKEN_KEY = 'edunav_user_token';
 const AuthContext = createContext(null);
 
-async function call(path, { method = 'GET', body, token } = {}) {
+export async function call(path, { method = 'GET', body, token } = {}) {
   const headers = {};
   if (body) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -29,6 +30,9 @@ async function call(path, { method = 'GET', body, token } = {}) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
+  // False until the remembered session has been checked, so the sign-in page
+  // does not flash before an already signed-in user gets in.
+  const [ready, setReady] = useState(!ADMIN_API_URL);
 
   // Restore a remembered session; the server counts it as that day's visit.
   useEffect(() => {
@@ -36,7 +40,10 @@ export function AuthProvider({ children }) {
     let alive = true;
     (async () => {
       const saved = await AsyncStorage.getItem(TOKEN_KEY).catch(() => null);
-      if (!saved) return;
+      if (!saved) {
+        if (alive) setReady(true);
+        return;
+      }
       try {
         const { user: u } = await call('/auth/me', { token: saved });
         if (alive) {
@@ -47,6 +54,7 @@ export function AuthProvider({ children }) {
         // Expired, blocked or deleted: forget it. Offline: keep it for next time.
         if (e.status === 401 || e.status === 403) AsyncStorage.removeItem(TOKEN_KEY).catch(() => {});
       }
+      if (alive) setReady(true);
     })();
     return () => {
       alive = false;
@@ -76,12 +84,12 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ enabled: !!ADMIN_API_URL, user, token, login, register, logout }}>
+    <AuthContext.Provider value={{ enabled: !!ADMIN_API_URL, ready, user, token, login, register, logout, call }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
 export function useAuth() {
-  return useContext(AuthContext) || { enabled: false, user: null };
+  return useContext(AuthContext) || { enabled: false, ready: true, user: null };
 }

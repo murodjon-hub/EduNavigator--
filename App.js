@@ -12,6 +12,7 @@ import { colors } from './src/theme/colors';
 import { LanguageProvider, useLanguage } from './src/context/LanguageContext';
 import { AuthProvider } from './src/context/AuthContext';
 import AccountButton from './src/components/AccountButton';
+import AuthGate from './src/components/AuthGate';
 
 import HomeScreen from './src/screens/HomeScreen';
 import GuideScreen from './src/screens/GuideScreen';
@@ -126,7 +127,7 @@ function AppContent() {
             })}
           </View>
 
-          {/* Optional sign-in for site users */}
+          {/* Signed-in user + sign out */}
           <AccountButton variant="sidebar" />
 
           {/* Language switcher */}
@@ -191,7 +192,9 @@ export default function App() {
   return (
     <LanguageProvider>
       <AuthProvider>
-        <AppContent />
+        <AuthGate>
+          <AppContent />
+        </AuthGate>
       </AuthProvider>
     </LanguageProvider>
   );
